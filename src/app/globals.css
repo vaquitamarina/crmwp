@@ -1,0 +1,285 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is([data-mode="dark"] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --font-serif: var(--font-newsreader);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Secondary card surface (tile / hover backgrounds) and the accent
+   * extras the Settings redesign leans on. The raw --primary-* vars
+   * already exist per-accent below; these mappings expose them (and
+   * --card-2) as Tailwind utilities: bg-card-2, bg-primary-soft,
+   * bg-primary-soft-2, hover:bg-primary-hover. */
+  --color-card-2: var(--card-2);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-2: var(--primary-soft-2);
+  --color-status-good: var(--status-good);
+  --color-status-warning: var(--status-warning);
+  --color-status-serious: var(--status-serious);
+  --color-status-critical: var(--status-critical);
+  /* For glyphs drawn on an accent-coloured surface (outgoing bubbles). */
+  --color-tone-red-inverse: var(--tone-red-inverse);
+  --color-tone-blue-inverse: var(--tone-blue-inverse);
+  --color-tone-red: var(--tone-red);
+  --color-tone-red-soft: var(--tone-red-soft);
+  --color-tone-red-line: color-mix(in oklab, var(--tone-red) 22%, transparent);
+  --color-tone-yellow: var(--tone-yellow);
+  --color-tone-yellow-soft: var(--tone-yellow-soft);
+  --color-tone-yellow-line: color-mix(in oklab, var(--tone-yellow) 22%, transparent);
+  --color-tone-green: var(--tone-green);
+  --color-tone-green-soft: var(--tone-green-soft);
+  --color-tone-green-line: color-mix(in oklab, var(--tone-green) 22%, transparent);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-blue-soft: var(--tone-blue-soft);
+  --color-tone-blue-line: color-mix(in oklab, var(--tone-blue) 22%, transparent);
+  --color-tone-purple: var(--tone-purple);
+  --color-tone-purple-soft: var(--tone-purple-soft);
+  --color-tone-purple-line: color-mix(in oklab, var(--tone-purple) 22%, transparent);
+  /* Crisp corners: 12px is the ceiling, whatever the utility says. */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 1.5);
+  --radius-4xl: calc(var(--radius) * 1.5);
+  /* Depth comes from borders; shadows are barely there. */
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.03);
+  --shadow-md: 0 2px 8px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 4px 16px rgb(0 0 0 / 0.045);
+  --shadow-xl: 0 8px 28px rgb(0 0 0 / 0.05);
+  --shadow-2xl: 0 12px 40px rgb(0 0 0 / 0.05);
+}
+
+/* ============================================================
+ * THEMING — warm monochrome, two orthogonal dimensions
+ *
+ *   1. MODE   (light / dark) → neutral surfaces and the muted
+ *      "tone" palette. `html[data-mode]`. Defaults to light.
+ *   2. ACCENT (ink / …)      → a single variable, --accent-base,
+ *      from which every --primary* token is derived.
+ *      `html[data-theme]`. Defaults to ink (near-black).
+ *
+ * Colour is scarce on purpose: the interface is ink on paper, and a
+ * tone only appears when it means something (error, warning, success,
+ * info). Tones come in three strengths:
+ *   tone-red       text, icons, dots, bars
+ *   tone-red-soft  washed-out background
+ *   tone-red-line  border on that background
+ * They flip with the mode, so components never need `dark:` variants.
+ *
+ * The boot script in layout.tsx replays the saved mode + accent
+ * before first paint.
+ * ============================================================ */
+
+/* ---- MODE: neutral surfaces + tones ---- */
+
+:root,
+html[data-mode="light"] {
+  color-scheme: light;
+  --background: #fbfbfa;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-2: #f9f9f8;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --secondary: #f4f3f0;
+  --secondary-foreground: #2f3437;
+  --muted: #f4f3f0;
+  --muted-foreground: #6b6a66;
+  --accent: #f4f3f0;
+  --accent-foreground: #111111;
+  --destructive: #9f2f2d;
+  --destructive-foreground: #ffffff;
+  --border: #eaeaea;
+  --input: #dddcd8;
+  --chart-2: #8f8d87;
+  --chart-3: #b4b2ac;
+  --chart-4: #d0cec8;
+  --chart-5: #e4e2dd;
+  --radius: 0.5rem;
+  --sidebar: #f7f6f3;
+  --sidebar-foreground: #111111;
+  --sidebar-accent: #eceae5;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: #eaeaea;
+  --on-accent: #ffffff;
+  --tone-red: #9f2f2d;
+  --tone-red-soft: #fdebec;
+  --tone-yellow: #8a5c00;
+  --tone-yellow-soft: #fbf3db;
+  --tone-green: #346538;
+  --tone-green-soft: #edf3ec;
+  --tone-blue: #1f6c9f;
+  --tone-blue-soft: #e1f3fe;
+  --tone-purple: #6b4a8a;
+  --tone-purple-soft: #f4eff8;
+  --tone-red-inverse: #f0a3a0;
+  --tone-blue-inverse: #9cc7e6;
+}
+
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --background: #191918;
+  --foreground: #ededeb;
+  --card: #20201f;
+  --card-2: #242423;
+  --card-foreground: #ededeb;
+  --popover: #242423;
+  --popover-foreground: #ededeb;
+  --secondary: #2a2a28;
+  --secondary-foreground: #ededeb;
+  --muted: #2a2a28;
+  --muted-foreground: #a3a19c;
+  --accent: #2f2f2d;
+  --accent-foreground: #ededeb;
+  --destructive: #f0a3a0;
+  --destructive-foreground: #191918;
+  --border: #31312f;
+  --input: #3d3d3a;
+  --chart-2: #8f8d87;
+  --chart-3: #6b6a66;
+  --chart-4: #4d4c49;
+  --chart-5: #3d3d3a;
+  --radius: 0.5rem;
+  --sidebar: #1d1d1c;
+  --sidebar-foreground: #ededeb;
+  --sidebar-accent: #2f2f2d;
+  --sidebar-accent-foreground: #ededeb;
+  --sidebar-border: #31312f;
+  --on-accent: #191918;
+  --tone-red: #f0a3a0;
+  --tone-red-soft: #3a2322;
+  --tone-yellow: #e5c07b;
+  --tone-yellow-soft: #37301f;
+  --tone-green: #a3c9a5;
+  --tone-green-soft: #243026;
+  --tone-blue: #9cc7e6;
+  --tone-blue-soft: #1f2d38;
+  --tone-purple: #c9b3e0;
+  --tone-purple-soft: #2e2638;
+  --tone-red-inverse: #9f2f2d;
+  --tone-blue-inverse: #1f6c9f;
+}
+
+/* ---- ACCENT: primary color ---- */
+
+:root,
+html[data-theme="ink"] {
+  --accent-base: var(--foreground);
+}
+html[data-theme="violet"] {
+  --accent-base: var(--tone-purple);
+}
+html[data-theme="emerald"] {
+  --accent-base: var(--tone-green);
+}
+html[data-theme="cobalt"] {
+  --accent-base: var(--tone-blue);
+}
+html[data-theme="amber"] {
+  --accent-base: var(--tone-yellow);
+}
+html[data-theme="rose"] {
+  --accent-base: var(--tone-red);
+}
+
+:root {
+  --primary: var(--accent-base);
+  --primary-foreground: var(--on-accent);
+  --primary-hover: color-mix(in oklab, var(--accent-base) 84%, var(--background));
+  --primary-soft: color-mix(in oklab, var(--accent-base) 7%, transparent);
+  --primary-soft-2: color-mix(in oklab, var(--accent-base) 13%, transparent);
+  --ring: var(--accent-base);
+  --chart-1: var(--accent-base);
+  --sidebar-primary: var(--accent-base);
+  --sidebar-primary-foreground: var(--on-accent);
+  --sidebar-ring: var(--accent-base);
+  --status-good: var(--tone-green);
+  --status-warning: var(--tone-yellow);
+  --status-serious: var(--tone-yellow);
+  --status-critical: var(--tone-red);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  .recharts-cartesian-axis-tick-value {
+    fill: var(--muted-foreground);
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Page titles are the one editorial moment on each screen. */
+  h1 {
+    @apply font-serif;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+}
+
+/* Page content settles in once per navigation (dashboard-shell.tsx keys
+   it by section). Off entirely for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
