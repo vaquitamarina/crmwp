@@ -56,7 +56,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
         <h2 className="text-lg font-normal text-foreground">{t('title')}</h2>
         <Link
           href="/inbox"
-          className="text-xs font-medium text-primary hover:text-primary/80"
+          className="toque text-xs font-medium text-primary hover:text-primary/80"
         >
           {t('viewAll')}
         </Link>
@@ -126,7 +126,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
                     onClick={() => setPageSize(size)}
                     disabled={disabled}
                     className={cn(
-                      'rounded-md px-2 py-1 font-medium tabular-nums transition-colors',
+                      'rounded-md px-2 py-1 font-medium tabular-nums transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                       pageSize === size
                         ? 'bg-secondary text-secondary-foreground'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground',

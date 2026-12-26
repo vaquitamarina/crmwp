@@ -740,7 +740,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         <button
           type="button"
           onClick={() => router.push("/automations")}
-          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="toque flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={t("backToAutomations")}
         >
           <ArrowLeft className="h-4 w-4" />
@@ -749,7 +749,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
           value={state.name}
           onChange={(e) => patchTop("name", e.target.value)}
           placeholder={t("untitled")}
-          className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-sm font-medium text-foreground placeholder:text-muted-foreground focus:bg-muted sm:text-base"
+          className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 pointer-coarse:min-h-11 text-sm font-medium text-foreground placeholder:text-muted-foreground focus:bg-muted sm:text-base"
         />
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="hidden sm:inline">{t("active")}</span>

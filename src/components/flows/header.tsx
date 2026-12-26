@@ -81,7 +81,7 @@ export function EditorHeader() {
           placeholder={t("namePlaceholder")}
           spellCheck={false}
           aria-label={t("namePlaceholder")}
-          className="min-w-[120px] max-w-[340px] rounded-md border border-transparent bg-transparent px-2 py-1 text-xl font-normal leading-tight tracking-[-0.014em] text-foreground transition-colors hover:bg-muted"
+          className="min-w-[120px] max-w-[340px] rounded-md border border-transparent bg-transparent px-2 py-1 pointer-coarse:min-h-11 text-xl font-normal leading-tight tracking-[-0.014em] text-foreground transition-colors hover:bg-muted"
         />
         <StatusChip status={state.status} />
         {dirty && (
@@ -168,7 +168,7 @@ export function EditorHeader() {
         }
         placeholder={t("descriptionPlaceholder")}
         aria-label={t("descriptionLabel")}
-        className="w-full max-w-[78ch] rounded-md border border-transparent bg-transparent px-2 py-1 text-sm text-muted-foreground transition-colors placeholder:text-muted-foreground hover:bg-muted"
+        className="w-full max-w-[78ch] rounded-md border border-transparent bg-transparent px-2 py-1 pointer-coarse:min-h-11 text-sm text-muted-foreground transition-colors placeholder:text-muted-foreground hover:bg-muted"
       />
     </div>
   );

@@ -118,7 +118,7 @@ export function PipelineCard({
             {stats && stats.idleDeals > 0 ? (
               <Link
                 href="/pipelines"
-                className="flex items-center gap-1.5 text-status-serious hover:underline"
+                className="toque flex items-center gap-1.5 text-status-serious hover:underline"
               >
                 <AlertTriangle className="size-3.5" aria-hidden />
                 {t('idle', { count: stats.idleDeals })}

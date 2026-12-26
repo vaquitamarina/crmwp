@@ -1034,7 +1034,7 @@ export function MessageThread({
               "ml-1 hidden shrink-0 gap-1 border-transparent text-[12px] @lg:inline-flex",
               sessionInfo.expired
                 ? "bg-tone-yellow-soft text-tone-yellow"
-                : "bg-white/12 text-chat-head-foreground"
+                : "bg-white/8 text-chat-head-foreground"
             )}
           >
             <Clock className="h-3 w-3" />

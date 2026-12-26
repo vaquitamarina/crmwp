@@ -534,7 +534,7 @@ function NodeConfigWithAdvanced({
         <button
           type="button"
           onClick={() => setShowAdvanced((v) => !v)}
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
+          className="toque text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
         >
           {showAdvanced ? (
             <ChevronUp className="h-3 w-3" />
@@ -589,7 +589,7 @@ function AddNodeButton({ onAdd, t }: { onAdd: (type: NodeType) => void; t: Retur
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="border-border bg-card text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors"
+        className="border-border bg-card text-foreground hover:bg-muted inline-flex items-center gap-1.5 pointer-coarse:min-h-11 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors"
         aria-label={t('addNode')}
       >
         <Plus className="h-3.5 w-3.5" />

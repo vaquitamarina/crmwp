@@ -16,7 +16,7 @@ export default function NotFound() {
           <CardDescription>{t("notFoundDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Link href="/">
+          <Link href="/" className="block">
             <Button className="w-full">{t("goHome")}</Button>
           </Link>
         </CardContent>

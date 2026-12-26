@@ -222,7 +222,7 @@ export function nodeColors(type: NodeType): NodeColors {
     // near-white (the label lightens to read on the dark card), in
     // light mode it's near-black (the label darkens to read on the
     // white card). The old fixed-light value only worked on dark.
-    text: `color-mix(in oklch, ${solid}, var(--foreground) 38%)`,
+    text: `color-mix(in oklab, ${solid}, var(--foreground) 38%)`,
   };
 }
 

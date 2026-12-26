@@ -16,7 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Logo, CheckCircle, UsersRound } from "@/components/icons";
+import { Logo, CheckCircle } from "@/components/icons";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
@@ -230,7 +230,7 @@ function SignupPageInner() {
                 ? `/login?invite=${encodeURIComponent(inviteToken)}`
                 : "/login"
             }
-            className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
+            className="toque text-foreground underline underline-offset-4 hover:text-muted-foreground"
           >
             {t("signIn")}
           </Link>

@@ -321,6 +321,18 @@ html[data-theme="ink"] {
     var(--l) right center / calc(50% - 50px) 2px no-repeat;
 }
 
+/* Invisible 44px hit area on touch screens for controls drawn smaller. */
+@utility toque {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, (100% - 44px) / 2);
+    }
+  }
+}
+
 /* Plant on a stepped patch of grass, 2px per drawn pixel. */
 .vineta {
   position: relative;

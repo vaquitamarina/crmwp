@@ -29,7 +29,7 @@ export function MessageReactions({
           onClick={() => onToggle(g.emoji)}
           aria-pressed={g.byBusiness}
           className={cn(
-            "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 pointer-coarse:min-h-8 text-[12px] leading-none transition-colors",
+            "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 pointer-coarse:min-h-8 toque text-[12px] leading-none transition-colors",
             g.byBusiness
               ? "border-tone-green-line bg-tone-green-soft text-foreground hover:bg-card"
               : "border-border bg-card text-foreground hover:bg-muted",

@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import { Skeleton } from './skeleton'
 
 const TONE_CLASS = {
-  good: 'bg-status-good/12 text-status-good',
+  good: 'bg-tone-green-soft text-status-good',
   bad: 'bg-status-critical/12 text-status-critical',
   neutral: 'bg-muted text-muted-foreground',
 } as const
@@ -64,7 +64,7 @@ export function KpiTile({
         <span className="truncate">{title}</span>
         <Tooltip>
           <TooltipTrigger
-            className="inline-flex shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
+            className="toque inline-flex shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
             aria-label={info}
           >
             <Info className="size-3.5" />

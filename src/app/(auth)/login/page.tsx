@@ -16,7 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Logo, UsersRound } from "@/components/icons";
+import { Logo } from "@/components/icons";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless it sits under a Suspense boundary. We split the form into
@@ -139,7 +139,7 @@ function LoginPageInner() {
             {/* Below the input so Tab goes email -> password -> link. */}
             <Link
               href="/forgot-password"
-              className="self-end text-sm text-foreground underline underline-offset-4 hover:text-muted-foreground"
+              className="self-end text-sm toque text-foreground underline underline-offset-4 hover:text-muted-foreground"
             >
               {t('forgotPassword')}
             </Link>
@@ -162,7 +162,7 @@ function LoginPageInner() {
                 ? `/signup?invite=${encodeURIComponent(inviteToken)}`
                 : "/signup"
             }
-            className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
+            className="toque text-foreground underline underline-offset-4 hover:text-muted-foreground"
           >
             {t('createAccount')}
           </Link>
