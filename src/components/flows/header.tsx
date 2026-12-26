@@ -60,7 +60,7 @@ export function EditorHeader() {
   } = useFlowEditor();
 
   return (
-    <div className="flex flex-col gap-1.5 px-6 pt-5">
+    <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-3">
         {/* ---- left: back · icon · name · status · edited ---- */}
         <button
@@ -68,11 +68,11 @@ export function EditorHeader() {
           onClick={() => router.push("/flows")}
           title={t("backToFlows")}
           aria-label={t("backToFlows")}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="inline-flex size-9 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
           <Workflow className="h-[18px] w-[18px]" />
         </span>
         <input
@@ -81,7 +81,7 @@ export function EditorHeader() {
           placeholder={t("namePlaceholder")}
           spellCheck={false}
           aria-label={t("namePlaceholder")}
-          className="min-w-[120px] max-w-[340px] rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-medium leading-tight tracking-tight text-foreground outline-none transition-colors hover:bg-muted focus:border-primary focus:bg-transparent focus:shadow-[0_0_0_3px_var(--primary-soft)]"
+          className="min-w-[120px] max-w-[340px] rounded-md border border-transparent bg-transparent px-2 py-1 text-xl font-normal leading-tight tracking-[-0.014em] text-foreground transition-colors hover:bg-muted"
         />
         <StatusChip status={state.status} />
         {dirty && (
@@ -168,7 +168,7 @@ export function EditorHeader() {
         }
         placeholder={t("descriptionPlaceholder")}
         aria-label={t("descriptionLabel")}
-        className="w-full max-w-[78ch] rounded-md border border-transparent bg-transparent px-2 py-1 text-[13px] text-muted-foreground outline-none transition-colors placeholder:text-muted-foreground/60 hover:bg-muted/50 focus:border-primary focus:bg-transparent focus:text-foreground"
+        className="w-full max-w-[78ch] rounded-md border border-transparent bg-transparent px-2 py-1 text-sm text-muted-foreground transition-colors placeholder:text-muted-foreground hover:bg-muted"
       />
     </div>
   );

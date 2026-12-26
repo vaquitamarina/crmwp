@@ -314,7 +314,7 @@ export function DealForm({
                     contactOptions.find((c) => c.id === e.target.value) ?? null,
                   );
                 }}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                className="h-10 pointer-coarse:h-11 w-full rounded-md border border-input bg-card px-2.5 text-base text-foreground transition-colors md:text-sm"
               >
                 <option value="">{t("selectContact")}</option>
                 {contactOptions.map((c) => (
@@ -354,7 +354,7 @@ export function DealForm({
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                  className="h-10 pointer-coarse:h-11 w-full rounded-md border border-input bg-card px-2.5 text-base text-foreground transition-colors md:text-sm"
                 >
                   {CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -379,7 +379,7 @@ export function DealForm({
               <select
                 value={stageId}
                 onChange={(e) => setStageId(e.target.value)}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                className="h-10 pointer-coarse:h-11 w-full rounded-md border border-input bg-card px-2.5 text-base text-foreground transition-colors md:text-sm"
               >
                 {stages.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -394,7 +394,7 @@ export function DealForm({
               <select
                 value={assignedTo}
                 onChange={(e) => setAssignedTo(e.target.value)}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                className="h-10 pointer-coarse:h-11 w-full rounded-md border border-input bg-card px-2.5 text-base text-foreground transition-colors md:text-sm"
               >
                 <option value="">{t("unassigned")}</option>
                 {profiles.map((p) => (

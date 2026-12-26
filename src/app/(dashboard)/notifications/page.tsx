@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTitle } from "@/components/ui/page-title";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -197,10 +198,7 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl text-foreground">{t("title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("description")}
-          </p>
+          <PageTitle title={t("title")} lead={t("description")} />
         </div>
         <Button
           variant="outline"
@@ -219,7 +217,7 @@ export default function NotificationsPage() {
 
       {notifications.length === 0 ? (
         <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
             <Bell className="h-6 w-6 text-primary" />
           </div>
           <p className="mt-3 text-sm font-medium text-foreground">
@@ -246,30 +244,27 @@ export default function NotificationsPage() {
                   className={cn(
                     "flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors",
                     isUnread
-                      ? "border-primary/30 bg-primary/5 hover:border-primary/50"
+                      ? "border-tone-green-line bg-sidebar-accent hover:border-tone-green"
                       : "border-border bg-card hover:border-border/70",
                   )}
                 >
                   <div
                     className={cn(
                       "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg",
-                      isUnread ? "bg-primary/15" : "bg-muted",
+                      isUnread ? "bg-tone-green text-card" : "bg-muted text-muted-foreground",
                     )}
                     aria-hidden
                   >
                     <Icon
-                      className={cn(
-                        "h-5 w-5",
-                        isUnread ? "text-primary" : "text-muted-foreground",
-                      )}
+                      className="h-5 w-5"
                     />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
-                          "truncate text-sm font-medium",
-                          isUnread ? "text-foreground" : "text-muted-foreground",
+                          "truncate text-sm text-foreground",
+                          isUnread && "font-medium",
                         )}
                       >
                         {copy.title}
@@ -277,7 +272,7 @@ export default function NotificationsPage() {
                       {isUnread && (
                         <span
                           aria-label={t("unread")}
-                          className="h-2 w-2 flex-shrink-0 rounded-full bg-primary"
+                          className="h-2 w-2 flex-shrink-0 rounded-full bg-tone-green"
                         />
                       )}
                     </div>
@@ -286,7 +281,7 @@ export default function NotificationsPage() {
                         {copy.body}
                       </p>
                     )}
-                    <p className="mt-1 text-[12px] text-muted-foreground/70">
+                    <p className="mt-1 text-[12px] text-muted-foreground">
                       {formatDistanceToNow(new Date(n.created_at), {
                         locale: dateLocale,
                         addSuffix: true,

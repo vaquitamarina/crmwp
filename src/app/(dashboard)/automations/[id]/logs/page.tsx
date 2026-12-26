@@ -1,5 +1,6 @@
 "use client"
 
+import { PageTitle } from "@/components/ui/page-title";
 import { use, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
@@ -90,14 +91,13 @@ export default function AutomationLogsPage({
         <button
           type="button"
           onClick={() => router.push("/automations")}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex size-9 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={t("backAria")}
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div>
-          <h1 className="text-2xl text-foreground">{automation.name}</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t("title")}</p>
+          <PageTitle title={automation.name} lead={t("title")} />
         </div>
       </div>
 
@@ -170,7 +170,7 @@ export default function AutomationLogsPage({
 function StatusBadge({ status, t }: { status: AutomationLog["status"], t: ReturnType<typeof useTranslations> }) {
   const classes =
     status === "success"
-      ? "border-primary/30 bg-primary/10 text-primary"
+      ? "border-tone-green-line bg-tone-green-soft text-tone-green"
       : status === "partial"
       ? "border-tone-yellow-line bg-tone-yellow-soft text-tone-yellow"
       : "border-tone-red-line bg-tone-red-soft text-tone-red"
@@ -192,8 +192,8 @@ function StepRow({ result }: { result: AutomationLogStepResult }) {
     <li className="flex items-start gap-2 text-xs">
       <span
         className={cn(
-          "mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full",
-          ok ? "bg-primary/20 text-primary" : "bg-tone-red-soft text-tone-red",
+          "mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-sm",
+          ok ? "bg-tone-green-soft text-tone-green" : "bg-tone-red-soft text-tone-red",
         )}
         aria-hidden
       >

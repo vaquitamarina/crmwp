@@ -382,14 +382,14 @@ export function ContactDetailView({
       >
         {loading || !contact ? (
           <div className="flex items-center justify-center h-full">
-            <Loader2 className="size-6 animate-spin text-primary" />
+            <Loader2 className="size-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
           <div className="flex flex-col h-full">
             {/* Header */}
             <SheetHeader className="p-4 border-b border-border/50">
               <div className="flex items-center gap-3">
-                <Avatar className="size-12 bg-muted border border-border">
+                <Avatar className="size-12">
                   <AvatarFallback className="text-sm">
                     {getInitials(contact.name)}
                   </AvatarFallback>
@@ -409,7 +409,7 @@ export function ContactDetailView({
                       <Phone className="size-3" />
                       {contactHandle(contact)}
                       {copiedPhone ? (
-                        <Check className="size-3 text-primary" />
+                        <Check className="size-3 text-tone-green" />
                       ) : (
                         <Copy className="size-3" />
                       )}
@@ -452,34 +452,19 @@ export function ContactDetailView({
             {/* Tabs */}
             <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
               <TabsList className="bg-muted/50 border-b border-border mx-4 mt-3">
-                <TabsTrigger
-                  value="details"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
+                <TabsTrigger value="details">
                   {t('tabs.details')}
                 </TabsTrigger>
-                <TabsTrigger
-                  value="tags"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
+                <TabsTrigger value="tags">
                   {t('tabs.tags')}
                 </TabsTrigger>
-                <TabsTrigger
-                  value="notes"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
+                <TabsTrigger value="notes">
                   {t('tabs.notes')}
                 </TabsTrigger>
-                <TabsTrigger
-                  value="custom"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
+                <TabsTrigger value="custom">
                   {t('tabs.custom')}
                 </TabsTrigger>
-                <TabsTrigger
-                  value="deals"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
+                <TabsTrigger value="deals">
                   {t('tabs.deals')}
                 </TabsTrigger>
               </TabsList>
@@ -556,10 +541,10 @@ export function ContactDetailView({
                             key={tag.id}
                             onClick={() => toggleTag(tag.id)}
                             disabled={savingTags}
-                            className={`inline-flex items-center rounded-md px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
+                            className={`inline-flex items-center min-h-7 pointer-coarse:min-h-11 rounded-sm px-3 text-xs font-medium transition-colors cursor-pointer ${
                               selected
-                                ? 'ring-2 ring-primary ring-offset-1 ring-offset-border'
-                                : 'opacity-50 hover:opacity-80'
+                                ? 'ring-2 ring-tone-green ring-offset-2 ring-offset-card'
+                                : 'hover:ring-1 hover:ring-input'
                             }`}
                             style={{
                               backgroundColor: tag.color + '20',
@@ -691,7 +676,7 @@ export function ContactDetailView({
               <TabsContent value="deals" className="flex-1 overflow-y-auto px-4 py-3">
                 {loadingDeals ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="size-5 animate-spin text-primary" />
+                    <Loader2 className="size-5 animate-spin text-muted-foreground" />
                   </div>
                 ) : deals.length === 0 ? (
                   <p className="text-xs text-muted-foreground">{t('dealsTab.noDeals')}</p>

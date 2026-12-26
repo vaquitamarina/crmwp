@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTitle } from "@/components/ui/page-title";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -176,19 +177,16 @@ export default function FlowRunsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
+    <div className="mx-auto max-w-4xl">
       <button
         type="button"
         onClick={() => router.push(`/flows/${flow.id}`)}
-        className="mb-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        className="mb-2 inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="h-3 w-3" />
         {flow.name}
       </button>
-      <h1 className="text-xl text-foreground">{t("title")}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {t("description")}
-      </p>
+      <PageTitle title={t("title")} lead={t("description")} />
 
       {runs.length === 0 ? (
         <div className="mt-6 rounded-lg border border-dashed border-border bg-card/50 px-6 py-12 text-center text-sm text-muted-foreground">
@@ -317,7 +315,7 @@ const EVENT_COLOR: Record<string, string> = {
   started: "text-tone-green",
   node_entered: "text-muted-foreground",
   message_sent: "text-tone-blue",
-  reply_received: "text-primary",
+  reply_received: "text-tone-green",
   fallback_fired: "text-tone-yellow",
   handoff: "text-tone-yellow",
   timeout: "text-muted-foreground",

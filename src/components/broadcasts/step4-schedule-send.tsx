@@ -134,17 +134,17 @@ export function Step4ScheduleSend({
 
       {/* Processing overlay */}
       {isProcessing && (
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+        <div className="rounded-xl border border-border bg-chat-status p-4">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin text-primary" />
               <p className="text-sm font-medium text-foreground">{t('scheduleSend.sending')}</p>
             </div>
-            <span className="text-xs font-medium text-primary">{progress}%</span>
+            <span className="text-xs font-medium text-foreground">{progress}%</span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-muted">
+          <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-chart-5">
             <div
-              className="h-1.5 rounded-full bg-primary transition-all duration-300"
+              className="h-1.5 bg-tone-green transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>

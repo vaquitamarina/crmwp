@@ -1,5 +1,6 @@
 'use client';
 
+import { Separador } from '@/components/ui/separador';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2, Upload, Trash2, Mail, CircleAlert } from '@/components/icons';
@@ -353,6 +354,7 @@ export function ProfileForm() {
         </div>
       </form>
 
+      <Separador className="my-10" />
       {/* Device-scoped, so it lives outside the profile form and its
           Save button — flipping the switch applies immediately. */}
       <BrowserNotificationsCard className="mt-6" />

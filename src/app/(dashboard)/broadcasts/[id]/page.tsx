@@ -1,5 +1,6 @@
 'use client';
 
+import { PageTitle } from '@/components/ui/page-title';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -75,7 +76,7 @@ interface FunnelStep {
 }
 
 /**
- * Pure-CSS funnel chart: decreasing-width rounded bars.
+ * Pure-CSS funnel chart: decreasing-width bars.
  * Width is relative to the largest step (typically Sent) so we
  * always render a full bar at the top and proportional tails.
  */
@@ -97,18 +98,18 @@ function FunnelChart({ steps }: { steps: FunnelStep[] }) {
               <span className="w-20 shrink-0 text-xs text-muted-foreground">
                 {step.label}
               </span>
-              <div className="relative h-7 flex-1 rounded-full bg-muted">
+              <div className="h-4 min-w-0 flex-1 overflow-hidden rounded-[2px] bg-chart-5">
                 <div
-                  className={`h-7 rounded-full ${step.color} transition-[width] duration-500`}
+                  className={`h-full ${step.color}`}
                   style={{ width: `${pctOfMax}%` }}
                 />
-                <span className="absolute inset-0 flex items-center px-3 text-xs font-medium text-foreground">
-                  {step.value.toLocaleString()}
-                  <span className="ml-2 text-muted-foreground/80">
-                    ({pctOfSent}%)
-                  </span>
-                </span>
               </div>
+              <span className="w-24 shrink-0 text-right text-xs font-medium text-foreground">
+                {step.value.toLocaleString()}
+                <span className="ml-1.5 font-normal text-muted-foreground">
+                  {pctOfSent}%
+                </span>
+              </span>
             </div>
           );
         })}
@@ -334,10 +335,10 @@ export default function BroadcastDetailPage() {
   const isStalled = broadcast.status === 'sending' && pendingCount > 0;
 
   const funnelSteps: FunnelStep[] = [
-    { label: t('stats.sent'), value: broadcast.sent_count, color: 'bg-primary' },
-    { label: t('stats.delivered'), value: broadcast.delivered_count, color: 'bg-tone-green' },
-    { label: t('stats.read'), value: broadcast.read_count, color: 'bg-tone-blue' },
-    { label: t('stats.replied'), value: broadcast.replied_count, color: 'bg-tone-blue' },
+    { label: t('stats.sent'), value: broadcast.sent_count, color: 'bg-chart-1' },
+    { label: t('stats.delivered'), value: broadcast.delivered_count, color: 'bg-chart-1' },
+    { label: t('stats.read'), value: broadcast.read_count, color: 'bg-chart-1' },
+    { label: t('stats.replied'), value: broadcast.replied_count, color: 'bg-chart-1' },
   ];
 
   return (
@@ -353,8 +354,8 @@ export default function BroadcastDetailPage() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl text-foreground">{broadcast.name}</h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <PageTitle title={broadcast.name} />
               <span
                 className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-medium ${status.classes}`}
               >
@@ -363,7 +364,7 @@ export default function BroadcastDetailPage() {
             </div>
             <div className="mt-1 flex items-center gap-3 text-sm text-muted-foreground">
               <span>{t('template', { name: broadcast.template_name })}</span>
-              <span>-</span>
+              <span aria-hidden>·</span>
               <span>
                 {t('createdAt', { date: new Date(broadcast.created_at).toLocaleDateString() })}
               </span>
@@ -477,7 +478,7 @@ export default function BroadcastDetailPage() {
           value={broadcast.sent_count}
           total={broadcast.total_recipients}
           icon={<Send className="h-4 w-4" />}
-          color="bg-primary/10 text-primary"
+          color="bg-muted text-foreground"
         />
         <StatCard
           label={t('stats.delivered')}

@@ -235,7 +235,7 @@ export function Step3Personalize({
           <div className="mb-3 flex items-center gap-2">
             <ImageIcon className="h-4 w-4 text-primary" />
             <p className="text-sm font-medium text-foreground">{t('personalize.headerImage')}</p>
-            <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+            <span className="inline-flex items-center rounded-md bg-tone-green-soft px-2 py-0.5 text-xs font-medium text-tone-green">
               {mediaHeaderType}
             </span>
           </div>
@@ -289,7 +289,7 @@ export function Step3Personalize({
                 className="rounded-xl border border-border bg-card/50 p-4"
               >
                 <div className="mb-3 flex items-center gap-2">
-                  <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-mono font-medium text-primary">
+                  <span className="inline-flex items-center rounded-md bg-tone-green-soft px-2 py-0.5 text-xs font-mono font-medium text-tone-green">
                     {placeholder}
                   </span>
                 </div>
@@ -398,8 +398,8 @@ export function Step3Personalize({
           )}
         </div>
         <div className="rounded-lg bg-muted p-3">
-          <div className="ml-auto max-w-[85%] rounded-lg bg-primary px-3 py-2">
-            <p className="whitespace-pre-wrap text-sm text-primary-foreground">
+          <div className="ml-auto w-fit max-w-[82%] rounded-[12px_3px_12px_12px] bg-bubble-out px-[13px] py-[9px]">
+            <p className="whitespace-pre-wrap text-sm text-foreground">
               {previewText}
             </p>
           </div>

@@ -353,10 +353,10 @@ export function ContactForm({
                       key={tag.id}
                       type="button"
                       onClick={() => toggleTag(tag.id)}
-                      className={`inline-flex items-center rounded-sm px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex items-center min-h-7 pointer-coarse:min-h-11 rounded-sm px-2.5 text-xs font-medium transition-colors cursor-pointer ${
                         selected
-                          ? 'ring-2 ring-primary ring-offset-1 ring-offset-border'
-                          : 'opacity-60 hover:opacity-100'
+                          ? 'ring-2 ring-tone-green ring-offset-2 ring-offset-card'
+                          : 'hover:ring-1 hover:ring-input'
                       }`}
                       style={{
                         backgroundColor: tag.color + '20',

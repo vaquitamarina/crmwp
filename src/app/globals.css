@@ -63,6 +63,7 @@
   --color-status-serious: var(--status-serious);
   --color-status-critical: var(--status-critical);
   /* Chat surfaces: the conversation is the one coloured place. */
+  --color-canvas: var(--canvas);
   --color-chat: var(--chat);
   --color-chat-head: #18684e;
   --color-chat-head-foreground: #dcf1de;
@@ -165,6 +166,7 @@ html[data-mode="light"] {
   --tone-green-soft: #eaf4ec;
   --tone-blue: #1e4c7c;
   --tone-blue-soft: #e4edf6;
+  --canvas: #f3f4f1;
   --chat: #efebe1;
   --bubble-in: #ffffff;
   --bubble-out: #dcf1de;
@@ -215,6 +217,7 @@ html[data-mode="dark"] {
   --tone-green-soft: #1f3a30;
   --tone-blue: #98cbec;
   --tone-blue-soft: #22384c;
+  --canvas: #1b1e20;
   --chat: #212321;
   --bubble-in: #2d3134;
   --bubble-out: #1f3a30;
@@ -307,6 +310,17 @@ html[data-theme="ink"] {
     animation: chat-enter 0.45s ease-out;
   }
 }
+/* Divider between large blocks: a 2px dashed line with the ornament. */
+.adorno {
+  --l: linear-gradient(90deg, #b7bcb6 2px, transparent 0 6px, #b7bcb6 0 10px, transparent 0 14px, #b7bcb6 0 calc(100% - 14px), transparent 0 calc(100% - 10px), #b7bcb6 0 calc(100% - 6px), transparent 0 calc(100% - 2px), #b7bcb6 0);
+  height: 28px;
+  image-rendering: pixelated;
+  background:
+    url(/arte/adorno.png) center / 71px 28px no-repeat,
+    var(--l) left center / calc(50% - 50px) 2px no-repeat,
+    var(--l) right center / calc(50% - 50px) 2px no-repeat;
+}
+
 @keyframes chat-enter {
   from {
     opacity: 0;

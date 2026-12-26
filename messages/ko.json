@@ -567,8 +567,8 @@
   "Contacts": {
     "page": {
       "title": "연락처",
-      "subtitle": "연락처 목록을 관리하세요. 전체 연락처 {count}개.",
-      "subtitleZero": "연락처 목록을 관리하세요.",
+      "subtitle": "목록에 {count}명.",
+      "subtitleZero": "아직 목록에 아무도 없습니다.",
       "customFieldsBtn": "커스텀 필드",
       "selectAllOnPage": "이 페이지의 모든 연락처 선택",
       "importBtn": "가져오기",
@@ -916,7 +916,7 @@
   "Broadcasts": {
     "page": {
       "title": "브로드캐스트",
-      "subtitle": "승인된 템플릿을 사용해 연락처에 대량 메시지를 보내세요.",
+      "subtitle": "승인된 메시지 하나를 여러 연락처에 한 번에.",
       "newBroadcast": "새 브로드캐스트",
       "noBroadcastsYet": "아직 브로드캐스트가 없습니다",
       "createFirst": "첫 브로드캐스트를 만들어 연락처에 대규모로 도달해보세요.",
@@ -997,7 +997,7 @@
     },
     "new": {
       "title": "새 브로드캐스트",
-      "subtitle": "연락처에 보낼 브로드캐스트 메시지를 만듭니다.",
+      "subtitle": "메시지와 받을 사람을 선택하세요.",
       "steps": {
         "template": "템플릿",
         "audience": "대상",
@@ -1147,7 +1147,7 @@
   "Automations": {
     "list": {
       "title": "자동화",
-      "subtitle": "WhatsApp® 이벤트에 자동으로 반응하는 워크플로를 만드세요.",
+      "subtitle": "WhatsApp®에서 일이 생기면 알아서 응답합니다.",
       "create": "자동화 만들기",
       "retry": "다시 시도",
       "templatesTitle": "빠른 시작 템플릿",
@@ -1393,7 +1393,7 @@
     "list": {
       "title": "플로우",
       "beta": "베타",
-      "description": "분기하는 버튼 기반 WhatsApp 대화를 만드세요. 메뉴, FAQ, 사람이 개입하기 전 1차 응대에 유용합니다.",
+      "description": "버튼이 있는 메뉴와 질문으로 대화를 안내합니다.",
       "newFlow": "새 플로우",
       "statusDraft": "초안",
       "statusActive": "활성",
@@ -1645,7 +1645,7 @@
   },
   "Settings": {
     "pageTitle": "설정",
-    "pageDesc": "계정과 워크스페이스에 관한 모든 것을 한곳에서 관리하세요. 관리할 섹션을 선택하세요.",
+    "pageDesc": "내 계정과 워크스페이스.",
     "sectionsNav": "설정 섹션",
     "overview": {
       "notSetup": "아직 설정되지 않음",
@@ -2398,7 +2398,7 @@
     "unknownActor": "누군가",
     "unknownContact": "고객",
     "title": "알림",
-    "description": "다른 팀원이 나에게 배정한 대화가 여기에 표시됩니다.",
+    "description": "팀원이 나에게 배정한 대화.",
     "markAllRead": "모두 읽음으로 표시",
     "markReadFailed": "알림을 읽음으로 표시하지 못했습니다",
     "markAllFailed": "모두 읽음으로 표시하지 못했습니다",
@@ -2409,7 +2409,7 @@
   },
   "Agents": {
     "title": "AI 에이전트",
-    "description": "직접 키를 가져오는 AI 에이전트입니다 — 설정을 마친 뒤, 받은 편지함에서 고객에게 답하기 전에 플레이그라운드에서 테스트해 보세요.",
+    "description": "직접 발급한 키로 설정하고, 고객에게 응답하기 전에 테스트하세요.",
     "tabPlayground": "플레이그라운드",
     "tabSetup": "설정",
     "tabUsage": "사용량",

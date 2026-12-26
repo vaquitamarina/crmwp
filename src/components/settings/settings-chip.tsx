@@ -15,7 +15,7 @@ export type ChipVariant = 'owner' | 'admin' | 'ok' | 'warn' | 'muted';
 
 const VARIANTS: Record<ChipVariant, string> = {
   owner: 'border-tone-yellow-line bg-tone-yellow-soft text-tone-yellow',
-  admin: 'border-primary-soft-2 bg-primary-soft text-primary',
+  admin: 'border-tone-green-line bg-tone-green-soft text-tone-green',
   ok: 'border-tone-green-line bg-tone-green-soft text-tone-green',
   warn: 'border-tone-yellow-line bg-tone-yellow-soft text-tone-yellow',
   muted: 'border-border bg-muted text-muted-foreground',

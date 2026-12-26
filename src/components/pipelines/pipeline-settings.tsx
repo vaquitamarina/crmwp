@@ -309,7 +309,7 @@ export function PipelineSettings({
                       key={color}
                       type="button"
                       onClick={() => setNewStageColor(color)}
-                      className="h-5 w-5 rounded-full border-2 transition-transform hover:scale-110"
+                      className="h-5 w-5 rounded-full border-2 transition-colors"
                       style={{
                         backgroundColor: color,
                         borderColor:
@@ -473,7 +473,7 @@ function ColorSwatch({
                   onChange(c);
                   setOpen(false);
                 }}
-                className="h-5 w-5 rounded-full border-2 transition-transform hover:scale-110"
+                className="h-5 w-5 rounded-full border-2 transition-colors"
                 style={{
                   backgroundColor: c,
                   borderColor:

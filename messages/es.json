@@ -567,8 +567,8 @@
   "Contacts": {
     "page": {
       "title": "Contactos",
-      "subtitle": "Administra tu lista de contactos. {count} contactos en total.",
-      "subtitleZero": "Administra tu lista de contactos.",
+      "subtitle": "{count} en tu lista.",
+      "subtitleZero": "Todavía no hay nadie en tu lista.",
       "customFieldsBtn": "Campos personalizados",
       "selectAllOnPage": "Seleccionar todos los contactos de esta página",
       "importBtn": "Importar",
@@ -916,7 +916,7 @@
   "Broadcasts": {
     "page": {
       "title": "Difusiones",
-      "subtitle": "Envía mensajes masivos a tus contactos usando plantillas aprobadas.",
+      "subtitle": "Un mensaje aprobado para muchos contactos a la vez.",
       "newBroadcast": "Nueva difusión",
       "noBroadcastsYet": "Aún no hay difusiones",
       "createFirst": "Crea tu primera difusión para llegar a tus contactos a gran escala.",
@@ -997,7 +997,7 @@
     },
     "new": {
       "title": "Nueva difusión",
-      "subtitle": "Crea y envía un mensaje masivo a tus contactos.",
+      "subtitle": "Elige el mensaje y a quién le llega.",
       "steps": {
         "template": "Plantilla",
         "audience": "Audiencia",
@@ -1147,7 +1147,7 @@
   "Automations": {
     "list": {
       "title": "Automatizaciones",
-      "subtitle": "Crea flujos de trabajo que reaccionan automáticamente a eventos de WhatsApp®.",
+      "subtitle": "Lo que se responde solo cuando pasa algo en WhatsApp®.",
       "create": "Crear automatización",
       "retry": "Reintentar",
       "templatesTitle": "Plantillas de inicio rápido",
@@ -1393,7 +1393,7 @@
     "list": {
       "title": "Flujos",
       "beta": "Beta",
-      "description": "Crea conversaciones de WhatsApp con ramificaciones y botones. Útil para menús, preguntas frecuentes y triaje antes de que intervenga una persona.",
+      "description": "Menús y preguntas con botones que guían cada chat.",
       "newFlow": "Nuevo flujo",
       "statusDraft": "Borrador",
       "statusActive": "Activo",
@@ -1645,7 +1645,7 @@
   },
   "Settings": {
     "pageTitle": "Configuración",
-    "pageDesc": "Todo en un solo lugar: tu cuenta y tu espacio de trabajo. Elige una sección para administrarla.",
+    "pageDesc": "Tu cuenta y tu espacio de trabajo.",
     "sectionsNav": "Secciones de configuración",
     "overview": {
       "notSetup": "Aún sin configurar",
@@ -2398,7 +2398,7 @@
     "unknownActor": "Alguien",
     "unknownContact": "un contacto",
     "title": "Notificaciones",
-    "description": "Las conversaciones que otros compañeros te asignan aparecen aquí.",
+    "description": "Las conversaciones que otros compañeros te asignan.",
     "markAllRead": "Marcar todas como leídas",
     "markReadFailed": "Error al marcar la notificación como leída",
     "markAllFailed": "Error al marcar todas como leídas",
@@ -2409,7 +2409,7 @@
   },
   "Agents": {
     "title": "Agentes de IA",
-    "description": "Tu agente de IA con clave propia: configúralo y pruébalo en la pestaña Pruebas antes de que responda a los clientes en la bandeja de entrada.",
+    "description": "Configúralo con tu propia clave y pruébalo antes de que responda a tus clientes.",
     "tabPlayground": "Pruebas",
     "tabSetup": "Configuración",
     "tabUsage": "Uso",

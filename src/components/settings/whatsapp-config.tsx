@@ -1,5 +1,6 @@
 'use client';
 
+import { Separador } from '@/components/ui/separador';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import {
@@ -607,7 +608,7 @@ export function WhatsAppConfig() {
         <Alert className="bg-card border-border">
           <div className="flex items-center gap-2">
             {connectionStatus === 'connected' ? (
-              <CheckCircle2 className="size-4 text-primary" />
+              <CheckCircle2 className="size-4 text-tone-green" />
             ) : (
               <XCircle className="size-4 text-tone-red" />
             )}
@@ -742,6 +743,8 @@ export function WhatsAppConfig() {
             )}
           </Alert>
         )}
+
+        <Separador className="my-10" />
 
         {/* API Credentials */}
         <Card>
@@ -986,7 +989,7 @@ export function WhatsAppConfig() {
               <AccordionItem className="border-border">
                 <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
                   <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">1</span>
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-muted text-xs font-medium text-foreground">1</span>
                     {t('step1')}
                   </span>
                 </AccordionTrigger>
@@ -1003,7 +1006,7 @@ export function WhatsAppConfig() {
               <AccordionItem className="border-border">
                 <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
                   <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">2</span>
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-muted text-xs font-medium text-foreground">2</span>
                     {t('step2')}
                   </span>
                 </AccordionTrigger>
@@ -1019,7 +1022,7 @@ export function WhatsAppConfig() {
               <AccordionItem className="border-border">
                 <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
                   <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">3</span>
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-muted text-xs font-medium text-foreground">3</span>
                     {t('step3')}
                   </span>
                 </AccordionTrigger>
@@ -1036,7 +1039,7 @@ export function WhatsAppConfig() {
               <AccordionItem className="border-border">
                 <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
                   <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">4</span>
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-muted text-xs font-medium text-foreground">4</span>
                     {t('step4')}
                   </span>
                 </AccordionTrigger>

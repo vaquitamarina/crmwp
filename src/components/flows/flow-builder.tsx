@@ -275,7 +275,7 @@ function TriggerPanel({
     <section className="border-border bg-card rounded-lg border p-4">
       <h2 className="text-foreground mb-3 text-sm font-medium">{t('triggerTitle')}</h2>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <label className="text-muted-foreground mb-1 block text-xs">
             {t('whenLabel')}
           </label>
@@ -290,7 +290,7 @@ function TriggerPanel({
               }))
             }
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -355,7 +355,7 @@ function EntryPicker({
   if (state.nodes.length === 0) return null;
   return (
     <section className="border-border bg-card flex items-center gap-3 rounded-lg border p-3">
-      <CornerDownRight className="text-primary h-4 w-4 shrink-0" />
+      <CornerDownRight className="text-muted-foreground h-4 w-4 shrink-0" />
       <span className="text-muted-foreground text-xs">{t('entryNodeTitle')}</span>
       <NodeKeySelect
         value={state.entry_node_id}
@@ -414,20 +414,15 @@ function NodeCard({
         hasError
           ? 'border-tone-red-line'
           : isEntry
-            ? 'border-primary/50'
+            ? 'border-tone-green'
             : 'border-border',
-        isFlashed && 'ring-primary ring-offset-background ring-2 ring-offset-2'
+        isFlashed && 'ring-tone-green ring-offset-background ring-2 ring-offset-2'
       )}
     >
-      {/* type-colored left rail, ties the list row to the canvas hue */}
-      <span
-        className="absolute inset-y-0 left-0 w-[3px]"
-        style={{ background: c.solid }}
-      />
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center gap-3 px-4 py-3 pl-5 text-left"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left"
       >
         <NodeIconChip type={node.node_type} size={32} iconSize={16} />
         <div className="min-w-0 flex-1">
@@ -444,7 +439,7 @@ function NodeCard({
             {isEntry && (
               <Badge
                 variant="outline"
-                className="border-primary/40 bg-primary/10 text-primary"
+                className="border-tone-green-line bg-tone-green-soft text-tone-green"
               >
                 {t('badgeEntry')}
               </Badge>

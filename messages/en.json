@@ -567,8 +567,8 @@
   "Contacts": {
     "page": {
       "title": "Contacts",
-      "subtitle": "Manage your contact list. {count} total contacts.",
-      "subtitleZero": "Manage your contact list.",
+      "subtitle": "{count} in your list.",
+      "subtitleZero": "No one in your list yet.",
       "customFieldsBtn": "Custom fields",
       "selectAllOnPage": "Select all contacts on this page",
       "importBtn": "Import",
@@ -916,7 +916,7 @@
   "Broadcasts": {
     "page": {
       "title": "Broadcasts",
-      "subtitle": "Send bulk messages to your contacts using approved templates.",
+      "subtitle": "One approved message to many contacts at once.",
       "newBroadcast": "New Broadcast",
       "noBroadcastsYet": "No broadcasts yet",
       "createFirst": "Create your first broadcast to reach your contacts at scale.",
@@ -997,7 +997,7 @@
     },
     "new": {
       "title": "New Broadcast",
-      "subtitle": "Create and send a broadcast message to your contacts.",
+      "subtitle": "Choose the message and who gets it.",
       "steps": {
         "template": "Template",
         "audience": "Audience",
@@ -1147,7 +1147,7 @@
   "Automations": {
     "list": {
       "title": "Automations",
-      "subtitle": "Build workflows that react to WhatsApp® events automatically.",
+      "subtitle": "What gets answered on its own when something happens on WhatsApp®.",
       "create": "Create Automation",
       "retry": "Retry",
       "templatesTitle": "Quick-start templates",
@@ -1393,7 +1393,7 @@
     "list": {
       "title": "Flows",
       "beta": "Beta",
-      "description": "Build branching, button-driven WhatsApp conversations. Useful for menus, FAQs, and triage before a human steps in.",
+      "description": "Menus and questions with buttons that guide each chat.",
       "newFlow": "New flow",
       "statusDraft": "Draft",
       "statusActive": "Active",
@@ -1645,7 +1645,7 @@
   },
   "Settings": {
     "pageTitle": "Settings",
-    "pageDesc": "Everything in one place — your account and your workspace. Pick a section to manage it.",
+    "pageDesc": "Your account and your workspace.",
     "sectionsNav": "Settings sections",
     "overview": {
       "notSetup": "Not set up yet",
@@ -2398,7 +2398,7 @@
     "unknownActor": "Someone",
     "unknownContact": "a contact",
     "title": "Notifications",
-    "description": "Conversations other teammates assign to you show up here.",
+    "description": "The conversations your teammates assign to you.",
     "markAllRead": "Mark all as read",
     "markReadFailed": "Failed to mark notification as read",
     "markAllFailed": "Failed to mark all as read",
@@ -2409,7 +2409,7 @@
   },
   "Agents": {
     "title": "AI Agents",
-    "description": "Your bring-your-own-key AI agent — set it up, then test it in the playground before it replies to customers in the inbox.",
+    "description": "Set it up with your own key and try it before it answers your customers.",
     "tabPlayground": "Playground",
     "tabSetup": "Setup",
     "tabUsage": "Usage",

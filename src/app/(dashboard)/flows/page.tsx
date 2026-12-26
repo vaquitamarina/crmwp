@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTitle } from "@/components/ui/page-title";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -201,18 +202,13 @@ export default function FlowsPage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl text-foreground">{t("title")}</h1>
-            <span className="inline-flex items-center rounded-sm border border-tone-yellow-line bg-tone-yellow-soft px-2 py-0.5 text-[12px] font-medium text-tone-yellow">
-              {t("beta")}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("description")}
-          </p>
+          <span className="mb-1.5 inline-flex items-center rounded-sm border border-tone-yellow-line bg-tone-yellow-soft px-2 py-0.5 text-[12px] font-medium text-tone-yellow">
+            {t("beta")}
+          </span>
+          <PageTitle title={t("title")} lead={t("description")} />
         </div>
         <GatedButton
           canAct={canCreate}
@@ -271,7 +267,7 @@ export default function FlowsPage() {
                       type="button"
                       onClick={() => handleUseTemplate(template.slug)}
                       disabled={creating}
-                      className="flex flex-col gap-2.5 rounded-lg border border-border bg-background p-4 text-left transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
+                      className="flex flex-col gap-2.5 rounded-lg border border-border bg-background p-4 text-left transition-colors hover:border-input hover:bg-muted disabled:opacity-50"
                     >
                       <Icon className="h-5 w-5 text-primary" />
                       <span className="text-sm font-medium text-popover-foreground">
@@ -379,7 +375,7 @@ function FlowCard({
     <div className="flex flex-col rounded-lg border border-border bg-card p-4 transition-colors hover:border-border">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <Workflow className="h-4 w-4 shrink-0 text-primary" />
+          <Workflow className="h-4 w-4 shrink-0 text-muted-foreground" />
           <h3 className="truncate text-sm font-medium text-foreground">
             {flow.name}
           </h3>

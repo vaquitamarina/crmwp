@@ -99,7 +99,7 @@ function ModeCard({
       className={cn(
         "flex items-center gap-3 rounded-lg border bg-card p-4 text-left transition-colors",
         isActive
-          ? "border-primary/60 ring-2 ring-primary/40"
+          ? "border-tone-green bg-sidebar-accent"
           : "border-border hover:border-border hover:bg-muted/40",
       )}
     >
@@ -113,7 +113,7 @@ function ModeCard({
         {t(`modes.${mode}`)}
       </span>
       {isActive && (
-        <span className="inline-flex items-center gap-1 rounded-sm bg-primary/15 px-2 py-0.5 text-[12px] font-medium text-primary">
+        <span className="inline-flex items-center gap-1 rounded-sm bg-tone-green-soft px-2 py-0.5 text-[12px] font-medium text-tone-green">
           <Check className="h-3 w-3" />
           {t("active")}
         </span>
@@ -147,7 +147,7 @@ function ThemeCard({
       className={cn(
         "flex flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors",
         isActive
-          ? "border-primary/60 ring-2 ring-primary/40"
+          ? "border-tone-green bg-sidebar-accent"
           : "border-border hover:border-border hover:bg-muted/40",
       )}
     >
@@ -161,7 +161,7 @@ function ThemeCard({
           }}
         />
         {isActive && (
-          <span className="inline-flex items-center gap-1 rounded-sm bg-primary/15 px-2 py-0.5 text-[12px] font-medium text-primary">
+          <span className="inline-flex items-center gap-1 rounded-sm bg-tone-green-soft px-2 py-0.5 text-[12px] font-medium text-tone-green">
             <Check className="h-3 w-3" />
             {t("active")}
           </span>

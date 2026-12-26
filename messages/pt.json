@@ -567,8 +567,8 @@
   "Contacts": {
     "page": {
       "title": "Contatos",
-      "subtitle": "Gerencie sua lista de contatos. {count, plural, =1 {# contato no total.} other {# contatos no total.}}",
-      "subtitleZero": "Gerencie sua lista de contatos.",
+      "subtitle": "{count} na sua lista.",
+      "subtitleZero": "Ainda não há ninguém na sua lista.",
       "customFieldsBtn": "Campos personalizados",
       "selectAllOnPage": "Selecionar todos os contatos desta página",
       "importBtn": "Importar",
@@ -916,7 +916,7 @@
   "Broadcasts": {
     "page": {
       "title": "Disparos",
-      "subtitle": "Envie mensagens em massa para seus contatos usando modelos aprovados.",
+      "subtitle": "Uma mensagem aprovada para muitos contatos de uma vez.",
       "newBroadcast": "Novo disparo",
       "noBroadcastsYet": "Nenhum disparo ainda",
       "createFirst": "Crie seu primeiro disparo para alcançar seus contatos em escala.",
@@ -997,7 +997,7 @@
     },
     "new": {
       "title": "Novo disparo",
-      "subtitle": "Crie e envie uma mensagem em massa para seus contatos.",
+      "subtitle": "Escolha a mensagem e quem vai recebê-la.",
       "steps": {
         "template": "Modelo",
         "audience": "Público",
@@ -1147,7 +1147,7 @@
   "Automations": {
     "list": {
       "title": "Automações",
-      "subtitle": "Crie fluxos de trabalho que reagem automaticamente a eventos do WhatsApp®.",
+      "subtitle": "O que é respondido sozinho quando algo acontece no WhatsApp®.",
       "create": "Criar automação",
       "retry": "Tentar novamente",
       "templatesTitle": "Modelos para começar rápido",
@@ -1393,7 +1393,7 @@
     "list": {
       "title": "Fluxos",
       "beta": "Beta",
-      "description": "Crie conversas de WhatsApp com ramificações e botões. Útil para menus, perguntas frequentes e triagem antes de um atendente assumir.",
+      "description": "Menus e perguntas com botões que guiam cada conversa.",
       "newFlow": "Novo fluxo",
       "statusDraft": "Rascunho",
       "statusActive": "Ativo",
@@ -1645,7 +1645,7 @@
   },
   "Settings": {
     "pageTitle": "Configurações",
-    "pageDesc": "Tudo em um só lugar — sua conta e seu espaço de trabalho. Escolha uma seção para gerenciá-la.",
+    "pageDesc": "Sua conta e seu espaço de trabalho.",
     "sectionsNav": "Seções de configurações",
     "overview": {
       "notSetup": "Ainda não configurado",
@@ -2398,7 +2398,7 @@
     "unknownActor": "Alguém",
     "unknownContact": "um contato",
     "title": "Notificações",
-    "description": "As conversas que outros colegas atribuem a você aparecem aqui.",
+    "description": "As conversas que seus colegas atribuem a você.",
     "markAllRead": "Marcar todas como lidas",
     "markReadFailed": "Falha ao marcar a notificação como lida",
     "markAllFailed": "Falha ao marcar todas como lidas",
@@ -2409,7 +2409,7 @@
   },
   "Agents": {
     "title": "Agentes de IA",
-    "description": "Seu agente de IA com chave própria — configure-o e experimente na Área de testes antes que ele responda aos clientes na caixa de entrada.",
+    "description": "Configure com sua própria chave e teste antes que responda aos seus clientes.",
     "tabPlayground": "Área de testes",
     "tabSetup": "Configuração",
     "tabUsage": "Uso",

@@ -159,7 +159,7 @@ export function InteractiveBuilder({
               type="checkbox"
               checked={advanced}
               onChange={(e) => setAdvanced(e.target.checked)}
-              className="h-3.5 w-3.5 accent-primary"
+              className="h-3.5 w-3.5 accent-tone-green"
             />
             {t("showIds")}
           </label>

@@ -53,7 +53,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
   return (
     <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
       <header className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h2 className="text-base font-medium text-foreground">{t('title')}</h2>
+        <h2 className="text-lg font-normal text-foreground">{t('title')}</h2>
         <Link
           href="/inbox"
           className="text-xs font-medium text-primary hover:text-primary/80"
@@ -87,7 +87,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
               const stripe = i % 2 === 0 ? 'bg-transparent' : 'bg-muted/40'
               const row = (
                 <div className="flex items-center gap-3 px-5 py-2.5">
-                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                     <Icon className="h-3.5 w-3.5" />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm text-foreground">

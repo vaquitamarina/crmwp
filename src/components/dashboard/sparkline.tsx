@@ -14,9 +14,9 @@ export function Sparkline({ values }: { values: (number | null)[] }) {
             <Area
               type="monotone"
               dataKey="v"
-              stroke="var(--primary)"
+              stroke="var(--chart-1)"
               strokeWidth={2}
-              fill="var(--primary)"
+              fill="var(--chart-1)"
               fillOpacity={0.12}
               connectNulls
               dot={false}

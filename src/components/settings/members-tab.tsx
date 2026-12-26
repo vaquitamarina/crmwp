@@ -21,6 +21,7 @@
 //   the role anyway.
 // ============================================================
 
+import { Separador } from '@/components/ui/separador';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -476,6 +477,7 @@ export function MembersTab() {
       {/* Pending invitations — admin+ only */}
       <RequireRole min="admin">
         <div>
+          <Separador className="my-10" />
           <div className="mb-2 flex items-center gap-2">
             <UsersRound className="size-4 text-muted-foreground" />
             <h3 className="text-sm font-medium text-foreground">

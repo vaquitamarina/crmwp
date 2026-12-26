@@ -266,7 +266,7 @@ export function Step2SelectAudience({
               }
               className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${
                 isSelected
-                  ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                  ? 'border-tone-green bg-sidebar-accent'
                   : 'border-border bg-card/50 hover:border-border'
               }`}
             >
@@ -309,7 +309,7 @@ export function Step2SelectAudience({
                     onClick={() => toggleTag(tag.id)}
                     className={`inline-flex items-center rounded-md border px-3 py-1 text-xs font-medium transition-all ${
                       isSelected
-                        ? 'border-primary/30 bg-primary/10 text-primary'
+                        ? 'border-tone-green-line bg-tone-green-soft text-tone-green'
                         : 'border-border bg-muted text-muted-foreground hover:border-border'
                     }`}
                   >
@@ -340,7 +340,7 @@ export function Step2SelectAudience({
               <select
                 value={audience.customField?.fieldId ?? ''}
                 onChange={(e) => updateCustomField({ fieldId: e.target.value })}
-                className="h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                className="h-10 pointer-coarse:h-11 rounded-md border border-input bg-card px-2.5 text-base text-foreground transition-colors md:text-sm"
               >
                 <option value="">{t('selectAudience.selectField')}</option>
                 {customFields.map((f) => (
@@ -356,7 +356,7 @@ export function Step2SelectAudience({
                     operator: e.target.value as CustomFieldOperator,
                   })
                 }
-                className="h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                className="h-10 pointer-coarse:h-11 rounded-md border border-input bg-card px-2.5 text-base text-foreground transition-colors md:text-sm"
               >
                 {OPERATOR_OPTIONS.map((op: { value: CustomFieldOperator; label: string }) => (
                   <option key={op.value} value={op.value}>
@@ -369,7 +369,7 @@ export function Step2SelectAudience({
                 value={audience.customField?.value ?? ''}
                 onChange={(e) => updateCustomField({ value: e.target.value })}
                 placeholder={t('selectAudience.valuePlaceholder')}
-                className="h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
+                className="h-10 pointer-coarse:h-11 rounded-md border border-input bg-card px-2.5 text-base text-foreground transition-colors md:text-sm placeholder:text-muted-foreground"
               />
             </div>
           )}
@@ -390,7 +390,7 @@ export function Step2SelectAudience({
           <button
             type="button"
             onClick={() => csvInputRef.current?.click()}
-            className="group flex w-full flex-col items-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 px-4 py-6 text-center transition-colors hover:border-primary/40 hover:bg-muted/70"
+            className="group flex w-full flex-col items-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 px-4 py-6 text-center transition-colors hover:border-input hover:bg-muted/70"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground group-hover:text-foreground">
               {csvFileName ? (

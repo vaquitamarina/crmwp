@@ -26,7 +26,7 @@ export function SettingsPanelHead({
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-lg font-medium tracking-tight text-foreground">
+        <h2 className="text-xl font-normal tracking-[-0.014em] text-foreground">
           {title}
         </h2>
         {description ? (

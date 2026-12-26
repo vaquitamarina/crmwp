@@ -1,5 +1,6 @@
 'use client'
 
+import { PageTitle } from '@/components/ui/page-title';
 import { useRouter } from 'next/navigation'
 import { Briefcase, ChevronDown, Plus, Radio, UserPlus, Zap } from '@/components/icons'
 import { useTranslations } from 'next-intl'
@@ -72,12 +73,15 @@ export function OverviewHeader({
       <div className="min-w-0">
         {data ? (
           <>
-            <h2 className="text-2xl font-normal tracking-tight text-foreground">
-              {firstName
-                ? t(`greeting.${partOfDay(new Date(now))}`, { name: firstName })
-                : t(`greetingNoName.${partOfDay(new Date(now))}`)}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{context}</p>
+            <PageTitle
+              as="h2"
+              title={
+                firstName
+                  ? t(`greeting.${partOfDay(new Date(now))}`, { name: firstName })
+                  : t(`greetingNoName.${partOfDay(new Date(now))}`)
+              }
+              lead={context}
+            />
           </>
         ) : (
           <>

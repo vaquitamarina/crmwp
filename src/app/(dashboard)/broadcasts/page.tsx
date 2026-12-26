@@ -1,5 +1,6 @@
 'use client';
 
+import { PageTitle } from '@/components/ui/page-title';
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -38,7 +39,7 @@ function RateCell({
 }: {
   value: number;
   total: number;
-  /** Tailwind bg class for the fill, e.g. "bg-primary" */
+  /** Tailwind bg class for the fill, e.g. "bg-chart-1" */
   color: string;
 }) {
   const pct = percent(value, total);
@@ -47,9 +48,9 @@ function RateCell({
       <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
         {pct}%
       </span>
-      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
+      <div className="h-1.5 w-20 overflow-hidden rounded-[2px] bg-chart-5">
         <div
-          className={`h-1.5 rounded-full ${color}`}
+          className={`h-1.5 ${color}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -161,7 +162,7 @@ export default function BroadcastsPage() {
           aria-label={t('broadcastInProgress')}
           className="broadcast-indeterminate fixed inset-x-0 top-0 z-40 h-0.5 overflow-hidden bg-muted"
         >
-          <div className="broadcast-indeterminate-bar h-0.5 bg-primary" />
+          <div className="broadcast-indeterminate-bar h-0.5 bg-tone-green" />
           <style jsx>{`
             .broadcast-indeterminate-bar {
               width: 33%;
@@ -183,10 +184,7 @@ export default function BroadcastsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl text-foreground">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('subtitle')}
-          </p>
+          <PageTitle title={t('title')} lead={t('subtitle')} />
         </div>
         <GatedButton
           canAct={canCreate}
@@ -253,14 +251,14 @@ export default function BroadcastsPage() {
                       <RateCell
                         value={broadcast.delivered_count}
                         total={broadcast.total_recipients}
-                        color="bg-primary"
+                        color="bg-chart-1"
                       />
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
                       <RateCell
                         value={broadcast.read_count}
                         total={broadcast.total_recipients}
-                        color="bg-tone-blue"
+                        color="bg-chart-1"
                       />
                     </TableCell>
                     <TableCell>
@@ -268,10 +266,7 @@ export default function BroadcastsPage() {
                         className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-medium ${status.classes}`}
                       >
                         {status.pulse && (
-                          <span className="relative flex h-1.5 w-1.5">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-tone-yellow opacity-75" />
-                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-tone-yellow" />
-                          </span>
+                          <span className="size-1.5 rounded-full bg-tone-yellow" />
                         )}
                         {tStatus(status.label)}
                       </span>
