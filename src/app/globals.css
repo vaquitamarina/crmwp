@@ -62,9 +62,13 @@
   --color-status-warning: var(--status-warning);
   --color-status-serious: var(--status-serious);
   --color-status-critical: var(--status-critical);
-  /* For glyphs drawn on an accent-coloured surface (outgoing bubbles). */
-  --color-tone-red-inverse: var(--tone-red-inverse);
-  --color-tone-blue-inverse: var(--tone-blue-inverse);
+  /* Chat surfaces: the conversation is the one coloured place. */
+  --color-chat: var(--chat);
+  --color-chat-head: #18684e;
+  --color-chat-head-foreground: #dcf1de;
+  --color-bubble-in: var(--bubble-in);
+  --color-bubble-out: var(--bubble-out);
+  --color-chat-status: var(--chat-status);
   --color-tone-red: var(--tone-red);
   --color-tone-red-soft: var(--tone-red-soft);
   --color-tone-red-line: color-mix(in oklab, var(--tone-red) 22%, transparent);
@@ -161,8 +165,10 @@ html[data-mode="light"] {
   --tone-green-soft: #eaf4ec;
   --tone-blue: #1e4c7c;
   --tone-blue-soft: #e4edf6;
-  --tone-red-inverse: #f0a68c;
-  --tone-blue-inverse: #98cbec;
+  --chat: #efebe1;
+  --bubble-in: #ffffff;
+  --bubble-out: #dcf1de;
+  --chat-status: #e6f3e9;
 }
 
 /* Not in the design guide: derived from ink. Cards are ink itself, the
@@ -209,8 +215,10 @@ html[data-mode="dark"] {
   --tone-green-soft: #1f3a30;
   --tone-blue: #98cbec;
   --tone-blue-soft: #22384c;
-  --tone-red-inverse: #a83c1c;
-  --tone-blue-inverse: #1e4c7c;
+  --chat: #212321;
+  --bubble-in: #2d3134;
+  --bubble-out: #1f3a30;
+  --chat-status: #1f3a30;
 }
 
 /* ---- ACCENT: primary color ---- */
@@ -293,6 +301,16 @@ html[data-theme="ink"] {
 @media (prefers-reduced-motion: no-preference) {
   .page-enter {
     animation: page-enter 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* Only the newest message of the thread enters. */
+  .chat-day:last-child .chat-enter:last-child {
+    animation: chat-enter 0.45s ease-out;
+  }
+}
+@keyframes chat-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 @keyframes page-enter {

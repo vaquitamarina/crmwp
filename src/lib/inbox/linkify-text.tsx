@@ -2,12 +2,11 @@ import Linkify from 'linkify-react';
 
 interface LinkifyTextProps {
   text: string;
-  isAgent: boolean;
   className?: string;
 }
 
 /** Render message text with safe, clickable HTTP(S) and www links. */
-export function LinkifyText({ text, isAgent, className }: LinkifyTextProps) {
+export function LinkifyText({ text, className }: LinkifyTextProps) {
   return (
     <Linkify
       as="span"
@@ -16,9 +15,7 @@ export function LinkifyText({ text, isAgent, className }: LinkifyTextProps) {
         defaultProtocol: 'https',
         target: '_blank',
         rel: 'noopener noreferrer nofollow',
-        className: isAgent
-          ? 'text-primary-foreground underline underline-offset-2 hover:opacity-80'
-          : 'text-tone-blue underline underline-offset-2',
+        className: 'text-tone-blue underline underline-offset-2',
         validate: {
           url: (url) => /^https?:\/\//i.test(url) || /^www\./i.test(url),
         },

@@ -40,7 +40,7 @@ export function InteractivePreview({
   return (
     <div
       className={cn(
-        "w-full max-w-[260px] overflow-hidden rounded-lg bg-card text-foreground shadow-sm ring-1 ring-border",
+        "w-full max-w-[260px] overflow-hidden rounded-[12px_3px_12px_12px] bg-bubble-out text-foreground",
         className,
       )}
     >
@@ -63,13 +63,13 @@ export function InteractivePreview({
       </div>
 
       {payload.kind === "buttons" ? (
-        <div className="flex flex-col border-t border-border">
+        <div className="flex flex-col gap-1.5 px-2 pb-2">
           {payload.buttons.map((b, i) => (
             <button
               key={b.id || i}
               type="button"
               disabled
-              className="flex items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary first:border-t-0"
+              className="flex min-h-9 items-center justify-center gap-1.5 rounded-[7px] bg-card px-3 text-sm font-medium text-tone-green"
             >
               <Reply className="h-3.5 w-3.5" />
               <span className="truncate">{b.title || buttonLabel}</span>
@@ -80,7 +80,7 @@ export function InteractivePreview({
         <button
           type="button"
           disabled
-          className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary"
+          className="mx-2 mb-2 flex min-h-9 w-[calc(100%-1rem)] items-center justify-center gap-1.5 rounded-[7px] bg-card px-3 text-sm font-medium text-tone-green"
         >
           <List className="h-3.5 w-3.5" />
           <span className="truncate">{payload.button_label || menuLabel}</span>

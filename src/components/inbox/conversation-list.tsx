@@ -9,6 +9,7 @@ import {
 } from "@/lib/inbox/conversations";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
+import { initialClass } from "@/components/ui/avatar";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
 import { Search, ChevronDown, X, SquarePen } from "@/components/icons";
 import { formatDistanceToNow } from "date-fns";
@@ -43,7 +44,7 @@ interface ConversationListProps {
 }
 
 const STATUS_COLORS: Record<ConversationStatus, string> = {
-  open: "bg-primary",
+  open: "bg-tone-green",
   pending: "bg-tone-yellow",
   closed: "bg-muted-foreground",
 };
@@ -264,7 +265,7 @@ export function ConversationList({
 
         <div className="flex flex-wrap items-center gap-1">
           <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex items-center justify-center h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground rounded-md hover:bg-muted">
+            <DropdownMenuTrigger className="inline-flex items-center justify-center h-8 pointer-coarse:h-11 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground rounded-md hover:bg-muted">
                 {activeFilter?.label ?? t("filterAll")}
                 <ChevronDown className="h-3 w-3" />
             </DropdownMenuTrigger>
@@ -292,7 +293,7 @@ export function ConversationList({
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
-                  "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
+                  "inline-flex items-center justify-center h-8 pointer-coarse:h-11 gap-1 px-2 text-xs rounded-md hover:bg-muted",
                   selectedTagIds.length > 0
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
@@ -300,7 +301,7 @@ export function ConversationList({
               >
                 {t("tags")}
                 {selectedTagIds.length > 0 && (
-                  <span className="flex h-4 min-w-4 items-center justify-center rounded-sm bg-primary px-1 text-[12px] font-medium text-primary-foreground">
+                  <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-sm bg-tone-green px-1 text-[12px] font-medium text-card">
                     {selectedTagIds.length}
                   </span>
                 )}
@@ -334,7 +335,7 @@ export function ConversationList({
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
-                  "inline-flex max-w-40 items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
+                  "inline-flex max-w-40 items-center justify-center h-8 pointer-coarse:h-11 gap-1 px-2 text-xs rounded-md hover:bg-muted",
                   selectedCompany
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
@@ -385,7 +386,7 @@ export function ConversationList({
                 <button
                   key={id}
                   onClick={() => toggleTag(id)}
-                  className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-0.5 text-[12px] text-foreground hover:bg-muted/70"
+                  className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-0.5 pointer-coarse:min-h-9 text-[12px] text-foreground hover:bg-accent"
                 >
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -399,7 +400,7 @@ export function ConversationList({
             {selectedCompany && (
               <button
                 onClick={() => setSelectedCompany(null)}
-                className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-0.5 text-[12px] text-foreground hover:bg-muted/70"
+                className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-0.5 pointer-coarse:min-h-9 text-[12px] text-foreground hover:bg-accent"
               >
                 <span className="max-w-24 truncate">{selectedCompany}</span>
                 <X className="h-3 w-3" />
@@ -481,17 +482,22 @@ function ConversationItem({
     <button
       onClick={handleClick}
       className={cn(
-        "flex w-full items-start gap-3 px-3 py-3 text-left transition-colors hover:bg-muted/50",
-        isActive && "border-l-2 border-primary bg-muted/70"
+        "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:-outline-offset-3!",
+        isActive ? "bg-sidebar-accent" : "hover:bg-muted/60"
       )}
     >
       {/* Avatar */}
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
+      <div
+        className={cn(
+          "flex size-[34px] shrink-0 items-center justify-center text-sm",
+          initialClass(initials),
+        )}
+      >
         {contact?.avatar_url ? (
           <img
             src={contact.avatar_url}
             alt={displayName}
-            className="h-10 w-10 rounded-full object-cover"
+            className="size-[34px] rounded-md object-cover"
           />
         ) : (
           initials
@@ -512,7 +518,7 @@ function ConversationItem({
           </p>
           <div className="flex shrink-0 items-center gap-1.5">
             {conversation.unread_count > 0 && (
-              <span className="flex h-4 min-w-4 items-center justify-center rounded-sm bg-primary px-1 text-[12px] font-medium text-primary-foreground">
+              <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-sm bg-tone-green px-1 text-[12px] font-medium text-card">
                 {conversation.unread_count}
               </span>
             )}

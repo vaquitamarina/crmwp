@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { LinkifyText } from './linkify-text';
 
-function render(text: string, isAgent = false) {
-  return renderToStaticMarkup(createElement(LinkifyText, { text, isAgent }));
+function render(text: string) {
+  return renderToStaticMarkup(createElement(LinkifyText, { text }));
 }
 
 describe('LinkifyText', () => {
@@ -55,11 +55,5 @@ describe('LinkifyText', () => {
     const markup = render('javascript:alert(1) data:text/html,test');
     expect(markup).not.toContain('<a ');
     expect(markup).toContain('javascript:alert(1) data:text/html,test');
-  });
-
-  it('uses the outgoing link color for agent messages', () => {
-    expect(render('https://example.com', true)).toContain(
-      'class="text-primary-foreground underline underline-offset-2 hover:opacity-80"'
-    );
   });
 });

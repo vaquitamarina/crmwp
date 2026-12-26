@@ -30,6 +30,7 @@ import {
 } from "@/components/icons";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
+import { initialClass } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -155,22 +156,10 @@ function groupMessagesByDate(messages: Message[]) {
 }
 
 const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string }[] = [
-  { label: "Open", value: "open", color: "text-primary" },
+  { label: "Open", value: "open", color: "text-tone-green" },
   { label: "Pending", value: "pending", color: "text-tone-yellow" },
   { label: "Closed", value: "closed", color: "text-muted-foreground" },
 ];
-
-/**
- * WhatsApp-style doodle background applied to the chat area (both the
- * active thread and the empty state). The SVG tile lives at
- * `/public/inbox-doodle.svg`; the page background sits underneath so
- * the doodles read as a subtle pattern rather than a stark grid.
- *
- * Defined once at module scope so the two render paths can't drift —
- * if we ever switch the asset, both spots update together.
- */
-const DOODLE_BG_CLASSES =
-  "bg-background bg-[url('/inbox-doodle.svg')] bg-repeat";
 
 export function MessageThread({
   conversation,
@@ -970,12 +959,11 @@ export function MessageThread({
     [conversation, onAssignChange, t],
   );
 
-  // Empty state — same WhatsApp-style doodle background as the active
-  // thread below, so swapping between empty/selected doesn't change the
-  // pattern under the user's eye.
+  // Empty state — same background as the active thread below, so swapping
+  // between empty/selected doesn't change the surface under the user's eye.
   if (!conversation || !contact) {
     return (
-      <div className={cn("flex flex-1 flex-col items-center justify-center", DOODLE_BG_CLASSES)}>
+      <div className="flex flex-1 flex-col items-center justify-center bg-chat p-6">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
           <MessageSquare className="h-8 w-8 text-muted-foreground" />
         </div>
@@ -1009,10 +997,10 @@ export function MessageThread({
     // clipped and the hover toolbar overlaps the Tags panel. Letting the
     // root shrink lets the bubbles' break-words / max-w caps apply.
     // Issue #257.
-    <div className={cn("flex min-w-0 flex-1 flex-col", DOODLE_BG_CLASSES)}>
-      {/* Header — solid card surface sits on top of the doodle so the
-          name/avatar/dropdowns stay legible. */}
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-3 sm:px-4">
+    <div className="flex min-w-0 flex-1 flex-col bg-chat">
+      {/* Header — solid green bar; `--ring` turns white so focus stays
+          visible on it. */}
+      <div className="@container flex items-center justify-between gap-2 bg-chat-head px-2 py-2 text-chat-head-foreground [--ring:#fff] sm:px-4">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {/* Back-to-list button — mobile only. Hidden on lg+ where the
               conversation list is always visible next to the thread. */}
@@ -1021,17 +1009,22 @@ export function MessageThread({
               type="button"
               onClick={onBack}
               aria-label={t("backToConversations")}
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
+              className="flex size-11 flex-shrink-0 items-center justify-center rounded-md text-chat-head-foreground transition-colors hover:bg-white/12 lg:hidden"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
+          <div
+            className={cn(
+              "hidden size-9 flex-shrink-0 items-center justify-center text-sm @md:flex",
+              initialClass(displayName.charAt(0).toUpperCase()),
+            )}
+          >
             {displayName.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-medium text-foreground">{displayName}</h2>
-            <p className="truncate text-xs text-muted-foreground">
+            <h2 className="truncate text-sm font-medium text-white">{displayName}</h2>
+            <p className="truncate text-xs">
               {contactHandle(contact)}
             </p>
           </div>
@@ -1040,8 +1033,10 @@ export function MessageThread({
           <Badge
             variant="outline"
             className={cn(
-              "ml-1 hidden gap-1 border-border text-[12px] sm:inline-flex sm:ml-2",
-              sessionInfo.expired ? "text-tone-red" : "text-primary"
+              "ml-1 hidden shrink-0 gap-1 border-transparent text-[12px] @lg:inline-flex",
+              sessionInfo.expired
+                ? "bg-tone-yellow-soft text-tone-yellow"
+                : "bg-white/12 text-chat-head-foreground"
             )}
           >
             <Clock className="h-3 w-3" />
@@ -1049,7 +1044,7 @@ export function MessageThread({
           </Badge>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           {/* Contact-panel toggle — desktop only. The contact sidebar
               eats a chunk of horizontal width that crowds the thread on
               smaller laptops; this lets agents reclaim it when they just
@@ -1064,10 +1059,7 @@ export function MessageThread({
               }
               title={contactPanelOpen ? t("hideContact") : t("showContact")}
               aria-pressed={contactPanelOpen}
-              className={cn(
-                "hidden h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground lg:inline-flex",
-                contactPanelOpen ? "text-primary" : "text-muted-foreground",
-              )}
+              className="hidden size-9 items-center justify-center rounded-md text-chat-head-foreground transition-colors hover:bg-white/12 lg:inline-flex pointer-coarse:size-11"
             >
               {contactPanelOpen ? (
                 <PanelRightClose className="h-4 w-4" />
@@ -1089,9 +1081,7 @@ export function MessageThread({
               disabled={isRefreshing}
               aria-label={t("refreshConversation")}
               title={t("refresh")}
-              className={cn(
-                "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60",
-              )}
+              className="inline-flex size-9 items-center justify-center rounded-md text-chat-head-foreground transition-colors hover:bg-white/12 disabled:opacity-60 pointer-coarse:size-11"
             >
               <RefreshCw
                 className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")}
@@ -1101,10 +1091,7 @@ export function MessageThread({
 
           {/* Status dropdown */}
           <DropdownMenu>
-            <DropdownMenuTrigger className={cn(
-                  "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
-                  currentStatus?.color ?? "text-muted-foreground"
-                )}>
+            <DropdownMenuTrigger className="inline-flex h-9 items-center justify-center gap-1 rounded-md px-2 text-xs whitespace-nowrap text-chat-head-foreground transition-colors hover:bg-white/12 pointer-coarse:h-11">
                 {currentStatus ? t(`status${currentStatus.label}`) : t("status")}
                 <ChevronDown className="h-3 w-3" />
             </DropdownMenuTrigger>
@@ -1126,13 +1113,12 @@ export function MessageThread({
           {/* Assign dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
-              className={cn(
-                "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
-                assignedAgentId ? "text-primary" : "text-muted-foreground"
-              )}
+              aria-label={assignLabel}
+              title={assignLabel}
+              className="inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-md px-2 text-xs text-chat-head-foreground transition-colors hover:bg-white/12 pointer-coarse:h-11 pointer-coarse:min-w-11"
             >
-              <UserPlus className="h-3 w-3" />
-              <span className="hidden sm:inline">{assignLabel}</span>
+              <UserPlus className="size-4" />
+              <span className="hidden max-w-28 truncate @lg:inline">{assignLabel}</span>
               <ChevronDown className="h-3 w-3" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -1152,7 +1138,7 @@ export function MessageThread({
                       onClick={() => handleAssignChange(p.user_id)}
                       className={cn(
                         "text-sm",
-                        isSelected ? "text-primary" : "text-popover-foreground"
+                        isSelected && "font-medium"
                       )}
                     >
                       <PresenceDot
@@ -1175,7 +1161,7 @@ export function MessageThread({
               )}
               {assignedAgentId && (
                 <>
-                  <DropdownMenuSeparator className="bg-border" />
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() => handleAssignChange(null)}
                     className="text-sm text-muted-foreground"
@@ -1190,7 +1176,7 @@ export function MessageThread({
       </div>
 
       {/* Messages Area */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-4 sm:px-[18px]">
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -1217,15 +1203,15 @@ export function MessageThread({
               </div>
             )}
             {messageGroups.map((group) => (
-              <div key={group.date}>
+              <div key={group.date} className="chat-day">
                 {/* Date separator */}
                 <div className="mb-4 flex items-center justify-center">
-                  <span className="rounded-md bg-muted px-3 py-1 text-[12px] font-medium text-muted-foreground">
+                  <span className="rounded-sm bg-card px-2.5 py-1 text-[12px] text-muted-foreground">
                     {formatDateSeparator(group.date, t, locale)}
                   </span>
                 </div>
                 {/* Messages */}
-                <div className="space-y-2">
+                <div className="space-y-[9px]">
                   {group.messages.map((msg) => {
                     const parent = msg.reply_to_message_id
                       ? messagesById.get(msg.reply_to_message_id)
@@ -1249,6 +1235,13 @@ export function MessageThread({
                     return (
                       <MessageActions
                         key={msg.id}
+                        // `sending` keeps our own bubble from entering twice
+                        // when its temporary id is swapped for the real one.
+                        className={
+                          msg.sender_type === "customer" || msg.status === "sending"
+                            ? "chat-enter"
+                            : undefined
+                        }
                         message={msg}
                         onReply={() => handleStartReply(msg)}
                         onReact={(emoji) => {

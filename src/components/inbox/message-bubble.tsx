@@ -15,7 +15,6 @@ import {
   MapPin,
   LayoutTemplate,
   CornerDownLeft,
-  Sparkles,
   Reply,
   ExternalLink,
   Phone,
@@ -70,6 +69,7 @@ function LocalizedInteractivePreview({
   return (
     <InteractivePreview
       payload={payload}
+      className="-mx-2 -my-1 w-auto max-w-[300px] rounded-none bg-transparent shadow-none ring-0"
       labels={{
         body: t("previewBody"),
         button: t("previewButton"),
@@ -144,17 +144,17 @@ function StatusIcon({
 }) {
   switch (status) {
     case "sending":
-      return <Clock className="h-3 w-3 text-muted-foreground" />;
+      return <Clock className="size-3.5 text-muted-foreground" />;
     case "sent":
-      return <Check className="h-3 w-3 text-primary-foreground/60" />;
+      return <Check className="size-3.5 text-muted-foreground" />;
     case "delivered":
-      return <CheckCheck className="h-3 w-3 text-primary-foreground/60" />;
+      return <CheckCheck className="size-3.5 text-muted-foreground" />;
     case "read":
-      return <CheckCheck className="h-3 w-3 text-tone-blue-inverse" />;
+      return <CheckCheck className="size-3.5 text-tone-blue" />;
     case "failed":
       return (
         <span className="inline-flex" title={title ?? undefined}>
-          <XCircle className="h-3 w-3 text-tone-red-inverse" />
+          <XCircle className="size-3.5 text-tone-red" />
         </span>
       );
     default:
@@ -166,14 +166,11 @@ function MessageContent({
   message,
   template,
   t,
-  isAgent,
   onOpenMedia,
 }: {
   message: Message;
   template: MessageTemplate | null;
   t: ReturnType<typeof useTranslations>;
-  /** Outbound bubbles sit on the primary fill — badges must invert. */
-  isAgent: boolean;
   onOpenMedia?: (messageId: string) => void;
 }) {
   // Passed to the media bubbles as a no-arg callback; `undefined` when the
@@ -184,7 +181,7 @@ function MessageContent({
     case "text":
       return (
         <p className="whitespace-pre-wrap break-words text-sm">
-          <LinkifyText text={message.content_text ?? ""} isAgent={isAgent} />
+          <LinkifyText text={message.content_text ?? ""} />
         </p>
       );
 
@@ -198,7 +195,7 @@ function MessageContent({
           )}
           {message.content_text && (
             <p className="mt-1 whitespace-pre-wrap break-words text-sm">
-              <LinkifyText text={message.content_text} isAgent={isAgent} />
+              <LinkifyText text={message.content_text} />
             </p>
           )}
         </div>
@@ -214,7 +211,7 @@ function MessageContent({
           )}
           {message.content_text && (
             <p className="mt-1 whitespace-pre-wrap break-words text-sm">
-              <LinkifyText text={message.content_text} isAgent={isAgent} />
+              <LinkifyText text={message.content_text} />
             </p>
           )}
         </div>
@@ -238,23 +235,13 @@ function MessageContent({
       return <MediaDocumentBubble message={message} t={t} />;
 
     case "template": {
-      // Templates are almost always outbound, where the bubble fill IS
-      // `primary` — so the old `bg-primary/20 text-primary` chip was
-      // primary-on-primary and invisible. Paired with a null
-      // content_text (issue #483) that rendered a bubble with nothing
-      // in it at all. Invert on the primary fill, and fall back to the
-      // template's name when we have no stored body (legacy rows sent
-      // before the fix).
+      // Fall back to the template's name when we have no stored body
+      // (legacy rows sent before the fix for issue #483).
       const view = templateMessageView(message, template);
       return (
         <div>
           <span
-            className={cn(
-              "mb-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] font-medium",
-              isAgent
-                ? "bg-primary-foreground/20 text-primary-foreground"
-                : "bg-primary/20 text-primary",
-            )}
+            className="mb-1 inline-flex items-center gap-1 rounded-sm bg-foreground/8 px-1.5 py-0.5 text-[12px] font-medium"
           >
             <LayoutTemplate className="h-3 w-3" />
             {t("template")}
@@ -264,7 +251,7 @@ function MessageContent({
           )}
           {message.content_text ? (
             <p className="mt-1 whitespace-pre-wrap break-words text-sm">
-              <LinkifyText text={message.content_text} isAgent={isAgent} />
+              <LinkifyText text={message.content_text} />
             </p>
           ) : (
             message.template_name && (
@@ -275,32 +262,21 @@ function MessageContent({
           )}
           {view.footer && (
             <p
-              className={cn(
-                "mt-1 break-words text-[12px]",
-                isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
-              )}
+              className="mt-1 break-words text-[12px] text-muted-foreground"
             >
               {view.footer}
             </p>
           )}
           {view.buttons.length > 0 && (
             <div
-              className={cn(
-                "mt-2 flex flex-col border-t",
-                isAgent ? "border-primary-foreground/20" : "border-border",
-              )}
+              className="mt-2 flex flex-col gap-1.5"
             >
               {view.buttons.map((button, i) => {
                 const Icon = TEMPLATE_BUTTON_ICONS[button.type];
                 return (
                   <span
                     key={i}
-                    className={cn(
-                      "flex items-center justify-center gap-1.5 border-t py-1.5 text-sm font-medium first:border-t-0",
-                      isAgent
-                        ? "border-primary-foreground/20 text-primary-foreground"
-                        : "border-border text-primary",
-                    )}
+                    className="flex min-h-9 items-center justify-center gap-1.5 rounded-[7px] bg-card px-3 text-sm font-medium text-tone-green"
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{button.text}</span>
@@ -344,7 +320,6 @@ function MessageContent({
             <p className="whitespace-pre-wrap break-words text-sm">
               <LinkifyText
                 text={message.content_text || t("interactiveReply")}
-                isAgent={isAgent}
               />
             </p>
           </div>
@@ -354,7 +329,6 @@ function MessageContent({
         <p className="whitespace-pre-wrap break-words text-sm">
           <LinkifyText
             text={message.content_text || t("interactiveReply")}
-            isAgent={isAgent}
           />
         </p>
       );
@@ -365,7 +339,6 @@ function MessageContent({
         <p className="whitespace-pre-wrap break-words text-sm">
           <LinkifyText
             text={message.content_text || t("unsupported")}
-            isAgent={isAgent}
           />
         </p>
       );
@@ -397,24 +370,22 @@ export function MessageBubble({
     >
       <div
         className={cn(
-          "relative rounded-2xl px-3 py-2",
+          "relative px-[13px] py-[9px] text-foreground",
           isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md bg-muted text-foreground",
+            ? "rounded-[12px_3px_12px_12px] bg-bubble-out"
+            : "rounded-[3px_12px_12px] bg-bubble-in",
         )}
       >
         {reply && (
           <ReplyQuote
             authorLabel={reply.authorLabel}
             preview={reply.preview}
-            onPrimary={isAgent}
           />
         )}
         <MessageContent
           message={message}
           template={template}
           t={t}
-          isAgent={isAgent}
           onOpenMedia={onOpenMedia}
         />
         <div
@@ -423,28 +394,19 @@ export function MessageBubble({
             isAgent ? "justify-end" : "justify-start",
           )}
         >
-          {/* AI badge — only on replies the auto-reply bot generated
-              (always outbound, so it sits on the primary fill). Lets
+          {/* AI badge — only on replies the auto-reply bot generated. Lets
               agents tell an AI reply from their own / a Flow's at a
               glance. */}
           {message.ai_generated && (
             <span
-              className="inline-flex items-center gap-0.5 rounded-sm bg-primary-foreground/20 px-1.5 py-px text-[12px] font-medium leading-none text-primary-foreground"
+              className="inline-flex items-center rounded-sm bg-[#1f7a5c] px-1.5 py-0.5 text-[12px] leading-none font-semibold text-white"
               title={t("aiBadgeTitle")}
             >
-              <Sparkles className="h-2.5 w-2.5" />
               {t("aiBadge")}
             </span>
           )}
           <span
-            className={cn(
-              "text-[12px]",
-              // Outbound bubbles sit on the primary fill, so the
-              // timestamp must read against that (not the neutral
-              // foreground) — otherwise it goes low-contrast in light
-              // mode. Inbound bubbles use the muted surface.
-              isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
-            )}
+            className="text-[12px] text-muted-foreground"
           >
             {time}
           </span>
@@ -453,7 +415,7 @@ export function MessageBubble({
       </div>
       {failure && (
         <p
-          className="mt-0.5 px-1 text-[12px] leading-tight text-muted-foreground"
+          className="mt-1 px-1 text-right text-[12px] leading-tight text-tone-red"
           title={failure}
         >
           {t("notDelivered")}: {failure}
