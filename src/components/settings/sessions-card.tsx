@@ -54,7 +54,7 @@ export function SessionsCard() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-foreground">
+          <CardTitle className="flex items-center gap-2">
             <LogOut className="size-4 text-primary" />
             {t('sessionsTitle')}
           </CardTitle>

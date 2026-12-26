@@ -2096,28 +2096,20 @@
         "dark": "escuro"
       },
       "themes": {
-        "violet": {
-          "name": "Violeta",
-          "tagline": "O padrão — transmite confiança com um toque descontraído."
-        },
         "emerald": {
           "name": "Esmeralda",
-          "tagline": "Evoca crescimento e aplicativos de mensagens, sem copiar o verde do WhatsApp."
-        },
-        "cobalt": {
-          "name": "Azul-cobalto",
-          "tagline": "Um azul sóbrio e tranquilo para aplicativos empresariais."
+          "tagline": "O verde do produto, também nos botões."
         },
         "amber": {
           "name": "Âmbar",
           "tagline": "Acolhedor e simpático — ideal para equipes de pequenas e médias empresas."
         },
         "rose": {
-          "name": "Rosa",
-          "tagline": "Marcante e moderno — para marcas de consumo, criadores de conteúdo e estilo de vida."
+          "name": "Terracota",
+          "tagline": "Terra quente, com mais personalidade."
         },
         "ink": {
-          "name": "Ink",
+          "name": "Tinta",
           "tagline": "O padrão. Tinta sobre papel."
         }
       }

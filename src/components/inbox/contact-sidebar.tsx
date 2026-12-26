@@ -179,7 +179,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
         <div className="p-4">
           {/* Contact Info */}
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted text-lg font-semibold text-foreground">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted text-lg font-medium text-foreground">
               {contact.avatar_url ? (
                 <img
                   src={contact.avatar_url}
@@ -190,7 +190,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 initials
               )}
             </div>
-            <h3 className="mt-3 text-sm font-semibold text-foreground">
+            <h3 className="mt-3 text-sm font-medium text-foreground">
               {displayName}
             </h3>
             {contact.company && (
@@ -230,7 +230,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
           {/* Tags */}
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
                 <TagIcon className="h-3 w-3" />
                 {tSidebar("tags")}
               </div>
@@ -244,7 +244,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                     <Plus className="h-3 w-3" />
                     {tSidebar("addTags")}
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56 border-border bg-popover">
+                  <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="text-xs text-muted-foreground">
                         {tSidebar("availableTags")}
@@ -283,7 +283,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 tags.map((tag) => (
                   <span
                     key={tag.contact_tag_id}
-                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                    className="inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[12px] font-medium"
                     style={{
                       backgroundColor: `${tag.color}20`,
                       color: tagTextColor(tag.color),
@@ -314,7 +314,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
 
           {/* Active Deals */}
           <div>
-            <div className="flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
               <DollarSign className="h-3 w-3" />
               {tSidebar("deals")}
             </div>
@@ -337,7 +337,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                       </span>
                       {deal.stage && (
                         <span
-                          className="rounded-full px-1.5 py-0.5 text-[10px]"
+                          className="rounded-sm px-1.5 py-0.5 text-[12px]"
                           style={{
                             backgroundColor: `${deal.stage.color}20`,
                             color: tagTextColor(deal.stage.color),
@@ -358,7 +358,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
 
           {/* Notes */}
           <div>
-            <div className="flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
               <StickyNote className="h-3 w-3" />
               {tSidebar("notes")}
             </div>
@@ -373,7 +373,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 />
                 <Button
                   size="sm"
-                  className="h-auto bg-primary px-2 hover:bg-primary/90"
+                  className="h-auto px-2"
                   onClick={handleAddNote}
                   disabled={!newNote.trim() || addingNote}
                 >
@@ -390,7 +390,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                     <p className="whitespace-pre-wrap text-xs text-muted-foreground">
                       {note.note_text}
                     </p>
-                    <p className="mt-1 text-[10px] text-muted-foreground">
+                    <p className="mt-1 text-[12px] text-muted-foreground">
                       {format(new Date(note.created_at), "PP HH:mm", { locale: dateLocale })}
                     </p>
                   </div>

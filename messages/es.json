@@ -2096,25 +2096,17 @@
         "dark": "oscuro"
       },
       "themes": {
-        "violet": {
-          "name": "Violeta",
-          "tagline": "Ciruela apagado, con un toque lúdico."
-        },
         "emerald": {
           "name": "Esmeralda",
-          "tagline": "Evoca crecimiento y mensajería sin copiar el verde de WhatsApp."
-        },
-        "cobalt": {
-          "name": "Azul cobalto",
-          "tagline": "Un azul sobrio y tranquilo para aplicaciones empresariales."
+          "tagline": "El verde del producto, también en los botones."
         },
         "amber": {
           "name": "Ámbar",
           "tagline": "Cálido y cercano: ideal para equipos de pequeñas y medianas empresas."
         },
         "rose": {
-          "name": "Rosa",
-          "tagline": "Atrevido y moderno: para marcas de consumo, creadores y estilo de vida."
+          "name": "Terracota",
+          "tagline": "Tierra cálida, con más carácter."
         },
         "ink": {
           "name": "Tinta",

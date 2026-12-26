@@ -361,7 +361,7 @@ export function MembersTab() {
                                 alt={member.full_name || t('memberAlt')}
                               />
                             ) : null}
-                            <AvatarFallback className="bg-primary/10 text-sm font-medium text-primary">
+                            <AvatarFallback className="text-sm">
                               {(member.full_name || member.email || 'U')
                                 .charAt(0)
                                 .toUpperCase()}
@@ -387,7 +387,7 @@ export function MembersTab() {
                           {member.full_name || t('unnamed')}
                         </span>
                         {isSelf && (
-                          <Badge className="bg-muted text-muted-foreground border-border text-[10px] uppercase tracking-wide">
+                          <Badge className="bg-muted text-muted-foreground border-border">
                             {t('you')}
                           </Badge>
                         )}
@@ -426,7 +426,7 @@ export function MembersTab() {
                         }
                       >
                         <SelectTrigger
-                          className="w-32 bg-muted border-border text-foreground"
+                          className="w-44"
                           disabled={isBusy}
                         >
                           <SelectValue>{tRoles(member.role)}</SelectValue>
@@ -457,11 +457,10 @@ export function MembersTab() {
                         affordance reads at-a-glance. */}
                     {canManageMembers && !isOwnerRow && !isSelf && (
                       <Button
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         onClick={() => setRemovingMember(member)}
                         disabled={isBusy}
-                        className="border-tone-red-line bg-tone-red-soft text-tone-red"
                       >
                         <Trash2 className="size-4" />
                       </Button>
@@ -479,7 +478,7 @@ export function MembersTab() {
         <div>
           <div className="mb-2 flex items-center gap-2">
             <UsersRound className="size-4 text-muted-foreground" />
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="text-sm font-medium text-foreground">
               {t('pendingInvitations')}
             </h3>
             <Badge className="bg-muted text-muted-foreground border-border">
@@ -527,7 +526,7 @@ export function MembersTab() {
                             {inv.label || t('untitledInvite')}
                           </span>
                           <span
-                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${inviteRoleMeta.className}`}
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-medium ${inviteRoleMeta.className}`}
                           >
                             <InviteRoleIcon className="size-3" />
                             {tRoles(inv.role)}
@@ -543,10 +542,9 @@ export function MembersTab() {
                           read as a neutral secondary button until
                           hover. */}
                       <Button
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         onClick={() => handleRevoke(inv)}
-                        className="border-tone-red-line bg-tone-red-soft text-tone-red"
                       >
                         <MailX className="size-4" />
                         {t('revoke')}
@@ -575,9 +573,9 @@ export function MembersTab() {
           if (!open) setRemovingMember(null);
         }}
       >
-        <DialogContent className="bg-popover border-border sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-popover-foreground">
+            <DialogTitle className="flex items-center gap-2">
               <AlertTriangle className="size-4 text-tone-yellow" />
               {t('removeDialogTitle')}
             </DialogTitle>
@@ -592,7 +590,6 @@ export function MembersTab() {
             <Button
               variant="outline"
               onClick={() => setRemovingMember(null)}
-              className="border-border text-muted-foreground hover:bg-muted"
             >
               {t('cancel')}
             </Button>

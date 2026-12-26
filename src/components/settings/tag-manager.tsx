@@ -148,7 +148,7 @@ export function TagManager() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
+        <CardTitle className="flex items-center gap-2">
           <TagIcon className="size-4 text-primary" />
           {t('tagsTitle')}
         </CardTitle>
@@ -168,7 +168,7 @@ export function TagManager() {
                 {tags.map((tag) => (
                   <span
                     key={tag.id}
-                    className="group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors"
+                    className="group inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
                     style={{
                       backgroundColor: `${tag.color}20`,
                       color: tagTextColor(tag.color),

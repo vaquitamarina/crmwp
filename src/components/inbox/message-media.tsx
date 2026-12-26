@@ -160,7 +160,7 @@ export function MediaImageBubble({
           type="button"
           onClick={onOpen}
           aria-label={t("viewImage")}
-          className="block cursor-zoom-in rounded-lg outline-none ring-offset-2 ring-offset-transparent focus-visible:ring-2 focus-visible:ring-ring"
+          className="block cursor-zoom-in rounded-lg outline-none ring-offset-2 ring-offset-transparent"
         >
           {image}
         </button>

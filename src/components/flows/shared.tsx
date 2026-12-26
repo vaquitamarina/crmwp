@@ -136,13 +136,13 @@ export const NODE_META: Record<
   condition: {
     slugSeed: 'If / else',
     icon: GitFork,
-    color: 'text-tone-purple',
+    color: 'text-tone-yellow',
     category: 'logic',
   },
   set_tag: {
     slugSeed: 'Tag contact',
     icon: Tag,
-    color: 'text-tone-purple',
+    color: 'text-tone-blue',
     category: 'logic',
   },
   handoff: {
@@ -188,13 +188,13 @@ export function groupNodeTypesByCategory(
 
 const NODE_HUE: Record<NodeType, { l: number; c: number; h: number }> = {
   start: { l: 0.48, c: 0.07, h: 150 }, // emerald — the start, echoes WhatsApp green
-  send_message: { l: 0.46, c: 0.08, h: 300 }, // violet — the workhorse
-  send_buttons: { l: 0.5, c: 0.08, h: 245 }, // cobalt
-  send_list: { l: 0.46, c: 0.07, h: 275 }, // indigo
+  send_message: { l: 0.58, c: 0.12, h: 250 }, // sky blue — the workhorse
+  send_buttons: { l: 0.47, c: 0.1, h: 252 }, // blue
+  send_list: { l: 0.38, c: 0.07, h: 252 }, // deep blue
   send_media: { l: 0.52, c: 0.07, h: 220 }, // sky
   collect_input: { l: 0.5, c: 0.06, h: 190 }, // teal — capture
   condition: { l: 0.52, c: 0.09, h: 75 }, // amber — a fork in the road
-  set_tag: { l: 0.5, c: 0.08, h: 350 }, // pink
+  set_tag: { l: 0.5, c: 0.06, h: 55 }, // bark brown
   handoff: { l: 0.48, c: 0.1, h: 25 }, // rose — hands off
   end: { l: 0.55, c: 0.01, h: 260 }, // neutral grey — terminal
 };
@@ -206,7 +206,7 @@ export interface NodeColors {
   soft: string;
   /** ~45% tint — hover border / focus ring. */
   ring: string;
-  /** Hue for the uppercase type label, kept readable in BOTH modes. */
+  /** Hue for the type label, kept readable in BOTH modes. */
   text: string;
 }
 

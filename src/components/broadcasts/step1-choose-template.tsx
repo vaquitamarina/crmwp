@@ -8,7 +8,7 @@ import { Loader2, FileText, ArrowRight } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 
 const categoryColors: Record<string, string> = {
-  Marketing: 'bg-tone-purple-soft text-tone-purple border-tone-purple-line',
+  Marketing: 'bg-tone-green-soft text-tone-green border-tone-green-line',
   Utility: 'bg-tone-blue-soft text-tone-blue border-tone-blue-line',
   Authentication: 'bg-tone-yellow-soft text-tone-yellow border-tone-yellow-line',
 };
@@ -70,7 +70,7 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">{t('chooseTemplate.title')}</h2>
+        <h2 className="text-lg font-medium text-foreground">{t('chooseTemplate.title')}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('chooseTemplate.subtitle')}
         </p>
@@ -101,13 +101,13 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
                 <div className="flex items-start justify-between">
                   <h3 className="text-sm font-medium text-foreground">{template.name}</h3>
                   <span
-                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${catColor}`}
+                    className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[12px] font-medium ${catColor}`}
                   >
                     {template.category}
                   </span>
                 </div>
                 <p className="line-clamp-3 text-xs text-muted-foreground">{template.body_text}</p>
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
                   <span>{template.language ?? 'en_US'}</span>
                   {/* Status is omitted on purpose — every template
                       shown here is already filtered to APPROVED,
@@ -120,13 +120,12 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
       )}
 
       <div className="flex items-center justify-between border-t border-border pt-4">
-        <Button variant="outline" onClick={onBack} className="border-border text-muted-foreground">
+        <Button variant="outline" onClick={onBack}>
           {t('back')}
         </Button>
         <Button
           onClick={onNext}
           disabled={!selectedTemplate}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
           {t('next')}
           <ArrowRight className="h-4 w-4" />

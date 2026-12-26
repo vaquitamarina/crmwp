@@ -2096,25 +2096,17 @@
         "dark": "dark"
       },
       "themes": {
-        "violet": {
-          "name": "Violet",
-          "tagline": "Quiet plum, slightly playful."
-        },
         "emerald": {
           "name": "Emerald",
-          "tagline": "Growth-coded, nods at messaging without copying WhatsApp green."
-        },
-        "cobalt": {
-          "name": "Cobalt",
-          "tagline": "Clean B2B-SaaS blue — calm and product-y."
+          "tagline": "The product green, on buttons too."
         },
         "amber": {
           "name": "Amber",
           "tagline": "Warm and friendly — feels good for SMB teams."
         },
         "rose": {
-          "name": "Rose",
-          "tagline": "Bold and modern — D2C, creator-economy, lifestyle."
+          "name": "Terracotta",
+          "tagline": "Warm earth, a bit bolder."
         },
         "ink": {
           "name": "Ink",

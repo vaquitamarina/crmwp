@@ -42,7 +42,7 @@ export function FailedMessagesDialog({
                 <Link
                   href={`/inbox?c=${m.conversationId}`}
                   onClick={() => onOpenChange(false)}
-                  className="block rounded-lg px-1 py-2.5 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="block rounded-lg px-1 py-2.5 hover:bg-muted/50"
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="truncate text-sm font-medium text-foreground">

@@ -148,9 +148,9 @@ export function NewConversationDialog({
         onOpenChange={handleOpenChange}
         onOpenChangeComplete={handleOpenChangeComplete}
       >
-        <DialogContent className="border-border bg-popover sm:max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-popover-foreground">
+            <DialogTitle>
               {t("title")}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
@@ -165,7 +165,7 @@ export function NewConversationDialog({
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("searchPlaceholder")}
               aria-label={t("searchPlaceholder")}
-              className="border-border bg-muted pl-9 text-sm text-foreground placeholder:text-muted-foreground"
+              className="pl-9 text-sm"
             />
           </div>
 
@@ -232,7 +232,6 @@ export function NewConversationDialog({
             <Button
               variant="outline"
               onClick={() => handleOpenChange(false)}
-              className="border-border text-popover-foreground hover:bg-muted"
             >
               {t("cancel")}
             </Button>

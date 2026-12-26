@@ -274,7 +274,7 @@ export function AiConfig() {
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
+            <CardTitle className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-primary" /> {t('providerAndKey')}
             </CardTitle>
             <CardDescription>
@@ -418,7 +418,7 @@ export function AiConfig() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t('behaviour')}</CardTitle>
+            <CardTitle>{t('behaviour')}</CardTitle>
             <CardDescription>
               {t('behaviourDesc')}
             </CardDescription>

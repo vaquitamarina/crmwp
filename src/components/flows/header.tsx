@@ -81,12 +81,12 @@ export function EditorHeader() {
           placeholder={t("namePlaceholder")}
           spellCheck={false}
           aria-label={t("namePlaceholder")}
-          className="min-w-[120px] max-w-[340px] rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-bold leading-tight tracking-tight text-foreground outline-none transition-colors hover:bg-muted focus:border-primary focus:bg-transparent focus:shadow-[0_0_0_3px_var(--primary-soft)]"
+          className="min-w-[120px] max-w-[340px] rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-medium leading-tight tracking-tight text-foreground outline-none transition-colors hover:bg-muted focus:border-primary focus:bg-transparent focus:shadow-[0_0_0_3px_var(--primary-soft)]"
         />
         <StatusChip status={state.status} />
         {dirty && (
           <span
-            className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-tone-yellow"
+            className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-tone-yellow"
             title={t("unsavedHint")}
             aria-live="polite"
           >
@@ -104,7 +104,7 @@ export function EditorHeader() {
           >
             <History className="h-3.5 w-3.5" />
             {t("runs")}
-            <span className="ml-0.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+            <span className="ml-0.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[12px] text-muted-foreground">
               {flow.execution_count}
             </span>
           </Button>
@@ -197,7 +197,7 @@ function StatusChip({ status }: { status: BuilderState["status"] }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[12px] font-medium",
         cfg.cls,
       )}
     >

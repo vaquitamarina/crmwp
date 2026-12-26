@@ -95,12 +95,12 @@ export default function ResetPasswordPage() {
   if (status === "expired") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <Card className="w-full max-w-md border-border bg-card">
+        <Card className="w-full max-w-md">
           <CardHeader className="justify-items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-tone-yellow-soft">
               <MailX className="h-6 w-6 text-tone-yellow" />
             </div>
-            <CardTitle className="text-2xl font-normal tracking-tight text-foreground">
+            <CardTitle className="text-2xl font-normal tracking-tight">
               {t("expiredTitle")}
             </CardTitle>
             <CardDescription className="text-muted-foreground">
@@ -109,14 +109,14 @@ export default function ResetPasswordPage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <Link href="/forgot-password">
-              <Button className="h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90">
+              <Button className="w-full">
                 {t("requestNewLink")}
               </Button>
             </Link>
             <Link href="/login">
               <Button
                 variant="outline"
-                className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="w-full"
               >
                 {t("backToSignIn")}
               </Button>
@@ -130,12 +130,12 @@ export default function ResetPasswordPage() {
   if (status === "done") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <Card className="w-full max-w-md border-border bg-card">
+        <Card className="w-full max-w-md">
           <CardHeader className="justify-items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <CheckCircle className="h-6 w-6 text-primary" />
             </div>
-            <CardTitle className="text-2xl font-normal tracking-tight text-foreground">
+            <CardTitle className="text-2xl font-normal tracking-tight">
               {t("successTitle")}
             </CardTitle>
             <CardDescription className="text-muted-foreground">
@@ -144,7 +144,7 @@ export default function ResetPasswordPage() {
           </CardHeader>
           <CardContent>
             <Button
-              className="h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90"
+              className="w-full"
               onClick={() => {
                 // Full-page navigation, like /login: the middleware
                 // gating /dashboard must see the session cookies on a
@@ -164,12 +164,12 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md border-border bg-card">
+      <Card className="w-full max-w-md">
         <CardHeader className="justify-items-center text-center">
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <KeyRound className="h-6 w-6 text-primary" />
           </div>
-          <CardTitle className="text-2xl font-normal tracking-tight text-foreground">{t("title")}</CardTitle>
+          <CardTitle className="text-2xl font-normal tracking-tight">{t("title")}</CardTitle>
           <CardDescription className="text-muted-foreground">
             {t("desc")}
           </CardDescription>
@@ -194,7 +194,6 @@ export default function ResetPasswordPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="border-border bg-muted text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
               />
             </div>
 
@@ -210,14 +209,13 @@ export default function ResetPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className="border-border bg-muted text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
               />
             </div>
 
             <Button
               type="submit"
               disabled={saving}
-              className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="mt-2 w-full"
             >
               {saving ? t("saving") : t("submit")}
             </Button>

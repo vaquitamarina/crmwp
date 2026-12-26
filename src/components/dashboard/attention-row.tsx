@@ -22,7 +22,7 @@ const TONE_CLASS: Record<Tone, string> = {
 }
 
 const TILE_CLASS =
-  'group flex w-full items-center gap-3 rounded-xl bg-card px-4 py-3 text-left ring-1 ring-foreground/10 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+  'group flex w-full items-center gap-3 rounded-xl bg-card px-4 py-3 text-left ring-1 ring-foreground/10 transition-colors hover:bg-muted/50 '
 
 function TileBody({
   icon: Icon,
@@ -44,7 +44,7 @@ function TileBody({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className="text-xl leading-none font-semibold text-foreground tabular-nums">{value}</span>
+          <span className="text-xl leading-none font-medium text-foreground tabular-nums">{value}</span>
           <span className="truncate text-sm text-foreground/90">{label}</span>
         </span>
         <span className="mt-1 block truncate text-xs text-muted-foreground">{meta}</span>

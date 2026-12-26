@@ -106,7 +106,7 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
+        <CardTitle className="flex items-center gap-2">
           <Bell className="size-4 text-muted-foreground" />
           {t('title')}
         </CardTitle>

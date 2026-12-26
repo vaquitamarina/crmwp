@@ -57,7 +57,7 @@ export function LeaveAccountCard({ memberCount }: { memberCount: number }) {
     <Card>
       <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="text-sm font-medium text-foreground">
             {t('leaveTitle')}
           </h3>
           <p className="mt-1 max-w-[62ch] text-xs text-muted-foreground">

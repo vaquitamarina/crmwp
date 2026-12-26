@@ -86,7 +86,7 @@ export function PasswordForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
+        <CardTitle className="flex items-center gap-2">
           <KeyRound className="size-4 text-primary" />
           {t('passwordTitle')}
         </CardTitle>

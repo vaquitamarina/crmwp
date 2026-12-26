@@ -195,9 +195,9 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+          <h1 className="text-2xl text-foreground">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("description")}
           </p>
@@ -268,7 +268,7 @@ export default function NotificationsPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
-                          "truncate text-sm font-semibold",
+                          "truncate text-sm font-medium",
                           isUnread ? "text-foreground" : "text-muted-foreground",
                         )}
                       >
@@ -286,7 +286,7 @@ export default function NotificationsPage() {
                         {copy.body}
                       </p>
                     )}
-                    <p className="mt-1 text-[11px] text-muted-foreground/70">
+                    <p className="mt-1 text-[12px] text-muted-foreground/70">
                       {formatDistanceToNow(new Date(n.created_at), {
                         locale: dateLocale,
                         addSuffix: true,

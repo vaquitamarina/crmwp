@@ -75,7 +75,7 @@ export function InboxSettings() {
       <SettingsPanelHead title={t("title")} description={t("description")} />
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-foreground">
+          <CardTitle className="flex items-center gap-2">
             <Timer className="size-4 text-primary" />
             {t("replyTarget")}
           </CardTitle>

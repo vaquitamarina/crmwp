@@ -80,7 +80,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
 
         <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex items-center gap-2 rounded-md px-1 py-1 transition-colors hover:bg-muted/70 focus:bg-muted/70 focus:outline-none data-popup-open:bg-muted/70 sm:gap-3 sm:pl-1 sm:pr-3"
+          className="flex items-center gap-2 rounded-md px-1 py-1 transition-colors hover:bg-muted/70 focus:bg-muted/70 data-popup-open:bg-muted/70 sm:gap-3 sm:pl-1 sm:pr-3"
           aria-label={t("openAccountMenu")}
         >
           <Avatar className="size-8">
@@ -90,7 +90,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
                 alt={profile.full_name ?? t("defaultAvatar")}
               />
             ) : null}
-            <AvatarFallback className="bg-primary/10 text-sm font-medium text-primary">
+            <AvatarFallback className="text-sm">
               {initial}
             </AvatarFallback>
           </Avatar>
@@ -101,7 +101,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         <DropdownMenuContent
           align="end"
           sideOffset={6}
-          className="min-w-56 bg-popover text-popover-foreground ring-border"
+          className="min-w-56"
         >
           <div className="px-2 py-1.5">
             <p className="truncate text-sm font-medium text-foreground">

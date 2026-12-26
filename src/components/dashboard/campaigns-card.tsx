@@ -78,7 +78,7 @@ export function CampaignsCard({ data }: { data: DashboardOverview | null }) {
             {b ? (
               <Link
                 href={`/broadcasts/${b.id}`}
-                className="block rounded-lg pb-3 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="block rounded-lg pb-3 hover:opacity-90"
               >
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="truncate font-medium text-foreground">{b.name}</span>
@@ -97,7 +97,7 @@ export function CampaignsCard({ data }: { data: DashboardOverview | null }) {
                     { label: t('failed'), value: format.number(b.failed) },
                   ].map((s) => (
                     <div key={s.label} className="bg-muted/60 px-2 py-1.5">
-                      <dd className="text-sm font-semibold text-foreground tabular-nums">{s.value}</dd>
+                      <dd className="text-sm font-medium text-foreground tabular-nums">{s.value}</dd>
                       <dt className="text-muted-foreground">{s.label}</dt>
                     </div>
                   ))}

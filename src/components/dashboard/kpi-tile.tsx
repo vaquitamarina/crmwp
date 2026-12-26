@@ -64,7 +64,7 @@ export function KpiTile({
         <span className="truncate">{title}</span>
         <Tooltip>
           <TooltipTrigger
-            className="inline-flex shrink-0 rounded-full text-muted-foreground/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex shrink-0 rounded-full text-muted-foreground/70 hover:text-foreground"
             aria-label={info}
           >
             <Info className="size-3.5" />
@@ -72,7 +72,7 @@ export function KpiTile({
           <TooltipContent>{info}</TooltipContent>
         </Tooltip>
       </div>
-      <p className="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums">
+      <p className="text-2xl leading-none font-medium tracking-tight text-foreground tabular-nums">
         {value}
         {unit ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
       </p>
@@ -110,7 +110,7 @@ export function TargetBar({ value, target }: { value: number | null; target: num
         />
         <div className="absolute -inset-y-1 left-1/2 w-0.5 rounded-full bg-foreground/70" />
       </div>
-      <div className="mt-1.5 flex justify-between text-[11px] text-muted-foreground tabular-nums">
+      <div className="mt-1.5 flex justify-between text-[12px] text-muted-foreground tabular-nums">
         <span>0</span>
         <span>{t('target', { minutes: target })}</span>
         <span>{t('targetMax', { minutes: max })}</span>

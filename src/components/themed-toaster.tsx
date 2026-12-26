@@ -39,9 +39,13 @@ export function ThemedToaster() {
     <Toaster
       theme={isClient ? mode : DEFAULT_MODE}
       position="top-right"
+      style={{ fontFamily: "inherit" }}
       toastOptions={{
         style: {
           background: "var(--popover)",
+          borderRadius: 12,
+          boxShadow: "0 2px 4px rgb(30 40 40 / 0.05), 0 20px 44px -16px rgb(30 40 40 / 0.28)",
+          fontSize: 15,
           border: "1px solid var(--border)",
           color: "var(--popover-foreground)",
         },

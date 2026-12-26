@@ -46,7 +46,7 @@ export function InteractivePreview({
     >
       <div className="px-3 py-2">
         {payload.header ? (
-          <p className="mb-1 break-words text-sm font-semibold">
+          <p className="mb-1 break-words text-sm font-medium">
             {payload.header}
           </p>
         ) : null}
@@ -56,7 +56,7 @@ export function InteractivePreview({
           )}
         </p>
         {payload.footer ? (
-          <p className="mt-1 break-words text-[11px] text-muted-foreground">
+          <p className="mt-1 break-words text-[12px] text-muted-foreground">
             {payload.footer}
           </p>
         ) : null}

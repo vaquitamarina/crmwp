@@ -18,7 +18,7 @@ export const TRIGGER_META: Record<AutomationTriggerType, TriggerMeta> = {
     pillClass: 'border-tone-green-line bg-tone-green-soft text-tone-green',
   },
   keyword_match: {
-    pillClass: 'border-tone-purple-line bg-tone-purple-soft text-tone-purple',
+    pillClass: 'border-border bg-muted text-foreground',
   },
   new_contact_created: {
     pillClass: 'border-primary/30 bg-primary/10 text-primary',
@@ -33,7 +33,7 @@ export const TRIGGER_META: Record<AutomationTriggerType, TriggerMeta> = {
     pillClass: 'border-border bg-muted text-muted-foreground',
   },
   interactive_reply: {
-    pillClass: 'border-tone-purple-line bg-tone-purple-soft text-tone-purple',
+    pillClass: 'border-border bg-muted text-foreground',
   },
 }
 

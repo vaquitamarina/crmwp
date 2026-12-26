@@ -118,7 +118,7 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
           t={t}
         />
         <Metric
-          icon={<TrendingUp className="h-4 w-4 text-tone-purple" />}
+          icon={<TrendingUp className="h-4 w-4 text-tone-blue" />}
           label={t("weightedValue")}
           value={formatCurrency(stats.weightedValue, defaultCurrency)}
           tooltip={t("weightedValueTooltip")}
@@ -159,7 +159,7 @@ function Metric({
 }) {
   return (
     <div className="rounded-lg bg-muted/50 p-3">
-      <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
         {icon}
         <span>{label}</span>
         <Tooltip>
@@ -168,7 +168,7 @@ function Metric({
               <button
                 type="button"
                 aria-label={t("howCalculated", { label })}
-                className="ml-auto text-muted-foreground hover:text-foreground focus:outline-none"
+                className="ml-auto text-muted-foreground hover:text-foreground"
               />
             }
           >
@@ -179,7 +179,7 @@ function Metric({
           </TooltipContent>
         </Tooltip>
       </div>
-      <p className="mt-1 text-base font-semibold text-foreground">{value}</p>
+      <p className="mt-1 text-base font-medium text-foreground">{value}</p>
     </div>
   );
 }

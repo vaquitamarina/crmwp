@@ -64,7 +64,7 @@ export const recipientStatusConfig: Record<RecipientStatus, StatusDisplay> = {
   },
   replied: {
     label: "replied",
-    classes: "bg-tone-purple-soft text-tone-purple border-tone-purple-line",
+    classes: "bg-tone-green-soft text-tone-green border-tone-green-line",
   },
   failed: {
     label: "failed",

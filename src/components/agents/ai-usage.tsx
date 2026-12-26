@@ -116,7 +116,7 @@ export function AiUsageCard() {
       <CardHeader>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <CardTitle className="flex items-center gap-2 text-base">
+            <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-primary" /> {t('title')}
             </CardTitle>
             <CardDescription>
@@ -240,7 +240,7 @@ function Stat({
         {Icon && <Icon className="h-3 w-3" />}
         {label}
       </p>
-      <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
+      <p className="mt-1 text-lg font-medium tabular-nums text-foreground">
         {value}
       </p>
     </div>

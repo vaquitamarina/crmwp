@@ -66,7 +66,7 @@ export function SetupChecklist({ setup }: { setup: OverviewSetup }) {
       </Card>
       <Card className="justify-center">
         <CardContent className="py-8 text-center">
-          <p className="text-sm font-semibold text-foreground">{t('previewTitle')}</p>
+          <p className="text-sm font-medium text-foreground">{t('previewTitle')}</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{t('previewHint')}</p>
           <Link href="/inbox" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-4')}>
             {t('previewAction')}

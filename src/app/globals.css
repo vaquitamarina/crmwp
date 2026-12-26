@@ -10,6 +10,10 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-heading: var(--font-sans);
+  --color-overlay: var(--overlay);
+  /* Hover and colour changes: .2s, no bounce. */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: ease;
   /* Interface text is 15px, secondary data 14px. */
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.4;
@@ -73,9 +77,6 @@
   --color-tone-blue: var(--tone-blue);
   --color-tone-blue-soft: var(--tone-blue-soft);
   --color-tone-blue-line: color-mix(in oklab, var(--tone-blue) 22%, transparent);
-  --color-tone-purple: var(--tone-purple);
-  --color-tone-purple-soft: var(--tone-purple-soft);
-  --color-tone-purple-line: color-mix(in oklab, var(--tone-purple) 22%, transparent);
   /* Labels 4px, controls 8px, small cards 10px, panels 12px. */
   --radius-sm: 4px;
   --radius-md: var(--radius);
@@ -137,6 +138,7 @@ html[data-mode="light"] {
   --destructive-foreground: #ffffff;
   --border: #e0e0dc;
   --input: #d3d4cf;
+  --overlay: rgb(30 40 40 / 0.35);
   --ring: #1f74c5;
   --ink-hover: #41474c;
   --chart-1: #3f7fbf;
@@ -159,8 +161,6 @@ html[data-mode="light"] {
   --tone-green-soft: #eaf4ec;
   --tone-blue: #1e4c7c;
   --tone-blue-soft: #e4edf6;
-  --tone-purple: #6b4a8a;
-  --tone-purple-soft: #f4eff8;
   --tone-red-inverse: #f0a68c;
   --tone-blue-inverse: #98cbec;
 }
@@ -186,6 +186,7 @@ html[data-mode="dark"] {
   --destructive-foreground: #25282b;
   --border: #383e42;
   --input: #41474c;
+  --overlay: rgb(12 15 16 / 0.6);
   --ring: #6fb1e5;
   --ink-hover: #d6dadb;
   --chart-1: #6fb1e5;
@@ -208,8 +209,6 @@ html[data-mode="dark"] {
   --tone-green-soft: #1f3a30;
   --tone-blue: #98cbec;
   --tone-blue-soft: #22384c;
-  --tone-purple: #c9b3e0;
-  --tone-purple-soft: #2e2638;
   --tone-red-inverse: #a83c1c;
   --tone-blue-inverse: #1e4c7c;
 }
@@ -220,14 +219,8 @@ html[data-mode="dark"] {
 html[data-theme="ink"] {
   --accent-base: var(--foreground);
 }
-html[data-theme="violet"] {
-  --accent-base: var(--tone-purple);
-}
 html[data-theme="emerald"] {
   --accent-base: var(--tone-green);
-}
-html[data-theme="cobalt"] {
-  --accent-base: var(--tone-blue);
 }
 html[data-theme="amber"] {
   --accent-base: var(--tone-yellow);
@@ -254,6 +247,23 @@ html[data-theme="ink"] {
   --primary-hover: var(--ink-hover);
 }
 
+/* Unlayered on purpose: one focus style that no utility can switch off.
+ * Popups and their options mark focus with their own background. */
+:focus-visible:not(
+    [role="dialog"],
+    [role="alertdialog"],
+    [role="menu"],
+    [role^="menuitem"],
+    [role="listbox"],
+    [role="option"]
+  ) {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+:is(input, textarea, [data-slot="select-trigger"]):focus-visible {
+  outline-offset: -1px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;
@@ -261,10 +271,6 @@ html[data-theme="ink"] {
   body {
     @apply bg-background text-foreground;
     font-variant-numeric: tabular-nums;
-  }
-  :focus-visible {
-    outline: 3px solid var(--ring);
-    outline-offset: 3px;
   }
   .recharts-cartesian-axis-tick-value {
     fill: var(--muted-foreground);

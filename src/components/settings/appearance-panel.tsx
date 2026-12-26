@@ -32,7 +32,7 @@ export function AppearancePanel() {
       />
 
       <div className="space-y-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
           <SunMoon className="size-4 text-muted-foreground" />
           {t("mode")}
         </h3>
@@ -54,7 +54,7 @@ export function AppearancePanel() {
       </div>
 
       <div className="mt-8 space-y-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Palette className="size-4 text-muted-foreground" />
           {t("accentColor")}
         </h3>
@@ -109,11 +109,11 @@ function ModeCard({
       >
         <Icon className="h-4 w-4" />
       </span>
-      <span className="flex-1 text-sm font-semibold capitalize text-foreground">
+      <span className="flex-1 text-sm font-medium capitalize text-foreground">
         {t(`modes.${mode}`)}
       </span>
       {isActive && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+        <span className="inline-flex items-center gap-1 rounded-sm bg-primary/15 px-2 py-0.5 text-[12px] font-medium text-primary">
           <Check className="h-3 w-3" />
           {t("active")}
         </span>
@@ -161,14 +161,14 @@ function ThemeCard({
           }}
         />
         {isActive && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+          <span className="inline-flex items-center gap-1 rounded-sm bg-primary/15 px-2 py-0.5 text-[12px] font-medium text-primary">
             <Check className="h-3 w-3" />
             {t("active")}
           </span>
         )}
       </div>
       <div>
-        <div className="text-sm font-semibold text-foreground">{name}</div>
+        <div className="text-sm font-medium text-foreground">{name}</div>
         <div className="mt-1 text-xs leading-relaxed text-muted-foreground">
           {tagline}
         </div>

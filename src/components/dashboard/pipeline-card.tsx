@@ -98,17 +98,17 @@ export function PipelineCard({
             <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
               <span>
                 {t('open')}{' '}
-                <b className="font-semibold text-foreground tabular-nums">{formatCurrency(openValue, currency)}</b>
+                <b className="font-medium text-foreground tabular-nums">{formatCurrency(openValue, currency)}</b>
               </span>
               <span>
                 {t('winRate')}{' '}
-                <b className="font-semibold text-foreground tabular-nums">
+                <b className="font-medium text-foreground tabular-nums">
                   {winRate == null ? t('none') : format.number(winRate, { style: 'percent' })}
                 </b>
               </span>
               <span>
                 {t('avgToWin')}{' '}
-                <b className="font-semibold text-foreground tabular-nums">
+                <b className="font-medium text-foreground tabular-nums">
                   {stats?.avgDaysToWin == null
                     ? t('none')
                     : t('days', { count: Math.max(1, Math.round(stats.avgDaysToWin)) })}

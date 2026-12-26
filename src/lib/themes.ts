@@ -14,9 +14,7 @@
 
 export const THEME_IDS = [
   "ink",
-  "violet",
   "emerald",
-  "cobalt",
   "amber",
   "rose",
 ] as const;
@@ -73,22 +71,10 @@ export const THEMES: ReadonlyArray<ThemeMeta> = [
     swatch: "#25282b",
   },
   {
-    id: "violet",
-    name: "Violet",
-    tagline: "Quiet plum, slightly playful.",
-    swatch: "#6b4a8a",
-  },
-  {
     id: "emerald",
     name: "Emerald",
-    tagline: "Growth-coded, nods at messaging without copying WhatsApp green.",
+    tagline: "The product green, on buttons too.",
     swatch: "#1f7a5c",
-  },
-  {
-    id: "cobalt",
-    name: "Cobalt",
-    tagline: "Clean B2B-SaaS blue — calm and product-y.",
-    swatch: "#1e4c7c",
   },
   {
     id: "amber",
@@ -98,8 +84,8 @@ export const THEMES: ReadonlyArray<ThemeMeta> = [
   },
   {
     id: "rose",
-    name: "Rose",
-    tagline: "Bold and modern — D2C, creator-economy, lifestyle.",
+    name: "Terracotta",
+    tagline: "Warm earth, a bit bolder.",
     swatch: "#a83c1c",
   },
 ];

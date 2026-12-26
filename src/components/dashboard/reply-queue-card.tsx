@@ -70,7 +70,7 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
                 <li key={q.conversationId}>
                   <Link
                     href={`/inbox?c=${q.conversationId}`}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/50"
                   >
                     <Avatar>
                       {q.avatarUrl ? <AvatarImage src={q.avatarUrl} alt="" /> : null}
@@ -92,7 +92,7 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
                     <div className="text-right">
                       <p
                         className={cn(
-                          'text-sm font-semibold tabular-nums',
+                          'text-sm font-medium tabular-nums',
                           WAIT_CLASS[waitTone(waited, data.replyTargetMinutes)],
                         )}
                       >
