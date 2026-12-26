@@ -2471,7 +2471,8 @@
     "defaultListButton": "Menú"
   },
   "DashboardShell": {
-    "loading": "Cargando..."
+    "loading": "Cargando...",
+    "skipToContent": "Saltar al contenido"
   },
   "UiPrimitives": {
     "close": "Cerrar"

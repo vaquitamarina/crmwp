@@ -248,8 +248,10 @@ html[data-theme="ink"] {
 }
 
 /* Unlayered on purpose: one focus style that no utility can switch off.
- * Popups and their options mark focus with their own background. */
+ * Popups and their options mark focus with their own background; `main` only
+ * takes it as the target of the skip link. */
 :focus-visible:not(
+    main,
     [role="dialog"],
     [role="alertdialog"],
     [role="menu"],

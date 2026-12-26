@@ -2471,7 +2471,8 @@
     "defaultListButton": "메뉴"
   },
   "DashboardShell": {
-    "loading": "불러오는 중..."
+    "loading": "불러오는 중...",
+    "skipToContent": "본문으로 건너뛰기"
   },
   "UiPrimitives": {
     "close": "닫기"
