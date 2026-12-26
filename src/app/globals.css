@@ -8,9 +8,13 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-mono);
   --font-heading: var(--font-sans);
-  --font-serif: var(--font-newsreader);
+  /* Interface text is 15px, secondary data 14px. */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.4;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -72,35 +76,36 @@
   --color-tone-purple: var(--tone-purple);
   --color-tone-purple-soft: var(--tone-purple-soft);
   --color-tone-purple-line: color-mix(in oklab, var(--tone-purple) 22%, transparent);
-  /* Crisp corners: 12px is the ceiling, whatever the utility says. */
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.5);
-  --radius-2xl: calc(var(--radius) * 1.5);
-  --radius-3xl: calc(var(--radius) * 1.5);
-  --radius-4xl: calc(var(--radius) * 1.5);
-  /* Depth comes from borders; shadows are barely there. */
+  /* Labels 4px, controls 8px, small cards 10px, panels 12px. */
+  --radius-sm: 4px;
+  --radius-md: var(--radius);
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --radius-4xl: 12px;
+  /* Panel shadow (md) and overlapping-panel shadow (lg and up). */
   --shadow-xs: none;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.03);
-  --shadow-md: 0 2px 8px rgb(0 0 0 / 0.04);
-  --shadow-lg: 0 4px 16px rgb(0 0 0 / 0.045);
-  --shadow-xl: 0 8px 28px rgb(0 0 0 / 0.05);
-  --shadow-2xl: 0 12px 40px rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(30 40 40 / 0.04);
+  --shadow-md: 0 1px 2px rgb(30 40 40 / 0.04), 0 14px 36px -18px rgb(30 40 40 / 0.16);
+  --shadow-lg: 0 2px 4px rgb(30 40 40 / 0.05), 0 20px 44px -16px rgb(30 40 40 / 0.28);
+  --shadow-xl: var(--shadow-lg);
+  --shadow-2xl: var(--shadow-lg);
 }
 
 /* ============================================================
- * THEMING — warm monochrome, two orthogonal dimensions
+ * THEMING — «Tarde en el parque», two orthogonal dimensions
  *
  *   1. MODE   (light / dark) → neutral surfaces and the muted
  *      "tone" palette. `html[data-mode]`. Defaults to light.
  *   2. ACCENT (ink / …)      → a single variable, --accent-base,
  *      from which every --primary* token is derived.
- *      `html[data-theme]`. Defaults to ink (near-black).
+ *      `html[data-theme]`. Defaults to ink (#25282b).
  *
- * Colour is scarce on purpose: the interface is ink on paper, and a
- * tone only appears when it means something (error, warning, success,
- * info). Tones come in three strengths:
+ * Colour is scarce on purpose: the interface is ink on paper. Green is
+ * the product (active, sent, connected); blue belongs to focus and
+ * data, never to buttons; other tones only appear when they mean
+ * something (error, warning, info). Tones come in three strengths:
  *   tone-red       text, icons, dots, bars
  *   tone-red-soft  washed-out background
  *   tone-red-line  border on that background
@@ -115,90 +120,98 @@
 :root,
 html[data-mode="light"] {
   color-scheme: light;
-  --background: #fbfbfa;
-  --foreground: #111111;
-  --card: #ffffff;
-  --card-2: #f9f9f8;
-  --card-foreground: #111111;
-  --popover: #ffffff;
-  --popover-foreground: #111111;
-  --secondary: #f4f3f0;
-  --secondary-foreground: #2f3437;
-  --muted: #f4f3f0;
-  --muted-foreground: #6b6a66;
-  --accent: #f4f3f0;
-  --accent-foreground: #111111;
-  --destructive: #9f2f2d;
+  --background: #f4f4f2;
+  --foreground: #25282b;
+  --card: #fdfdfc;
+  --card-2: #f4f4f2;
+  --card-foreground: #25282b;
+  --popover: #fdfdfc;
+  --popover-foreground: #25282b;
+  --secondary: #eef0ee;
+  --secondary-foreground: #25282b;
+  --muted: #eef0ee;
+  --muted-foreground: #676b6e;
+  --accent: #e6eef6;
+  --accent-foreground: #25282b;
+  --destructive: #a83c1c;
   --destructive-foreground: #ffffff;
-  --border: #eaeaea;
-  --input: #dddcd8;
-  --chart-2: #8f8d87;
-  --chart-3: #b4b2ac;
-  --chart-4: #d0cec8;
-  --chart-5: #e4e2dd;
-  --radius: 0.5rem;
-  --sidebar: #f7f6f3;
-  --sidebar-foreground: #111111;
-  --sidebar-accent: #eceae5;
-  --sidebar-accent-foreground: #111111;
-  --sidebar-border: #eaeaea;
+  --border: #e0e0dc;
+  --input: #d3d4cf;
+  --ring: #1f74c5;
+  --ink-hover: #41474c;
+  --chart-1: #3f7fbf;
+  --chart-2: #98cbec;
+  --chart-3: #b7bcb6;
+  --chart-4: #c4532f;
+  --chart-5: #e9ebe7;
+  --radius: 8px;
+  --sidebar: #f4f4f2;
+  --sidebar-foreground: #25282b;
+  --sidebar-accent: #eaf4ec;
+  --sidebar-accent-foreground: #25282b;
+  --sidebar-border: #e0e0dc;
   --on-accent: #ffffff;
-  --tone-red: #9f2f2d;
-  --tone-red-soft: #fdebec;
-  --tone-yellow: #8a5c00;
-  --tone-yellow-soft: #fbf3db;
-  --tone-green: #346538;
-  --tone-green-soft: #edf3ec;
-  --tone-blue: #1f6c9f;
-  --tone-blue-soft: #e1f3fe;
+  --tone-red: #a83c1c;
+  --tone-red-soft: #f9e9e3;
+  --tone-yellow: #7a5c14;
+  --tone-yellow-soft: #fdf0bd;
+  --tone-green: #1f7a5c;
+  --tone-green-soft: #eaf4ec;
+  --tone-blue: #1e4c7c;
+  --tone-blue-soft: #e4edf6;
   --tone-purple: #6b4a8a;
   --tone-purple-soft: #f4eff8;
-  --tone-red-inverse: #f0a3a0;
-  --tone-blue-inverse: #9cc7e6;
+  --tone-red-inverse: #f0a68c;
+  --tone-blue-inverse: #98cbec;
 }
 
+/* Not in the design guide: derived from ink. Cards are ink itself, the
+ * page sits one step darker, tones are lightened to keep 4.5:1. */
 html[data-mode="dark"] {
   color-scheme: dark;
-  --background: #191918;
-  --foreground: #ededeb;
-  --card: #20201f;
-  --card-2: #242423;
-  --card-foreground: #ededeb;
-  --popover: #242423;
-  --popover-foreground: #ededeb;
-  --secondary: #2a2a28;
-  --secondary-foreground: #ededeb;
-  --muted: #2a2a28;
-  --muted-foreground: #a3a19c;
-  --accent: #2f2f2d;
-  --accent-foreground: #ededeb;
-  --destructive: #f0a3a0;
-  --destructive-foreground: #191918;
-  --border: #31312f;
-  --input: #3d3d3a;
-  --chart-2: #8f8d87;
-  --chart-3: #6b6a66;
-  --chart-4: #4d4c49;
-  --chart-5: #3d3d3a;
-  --radius: 0.5rem;
-  --sidebar: #1d1d1c;
-  --sidebar-foreground: #ededeb;
-  --sidebar-accent: #2f2f2d;
-  --sidebar-accent-foreground: #ededeb;
-  --sidebar-border: #31312f;
-  --on-accent: #191918;
-  --tone-red: #f0a3a0;
-  --tone-red-soft: #3a2322;
-  --tone-yellow: #e5c07b;
-  --tone-yellow-soft: #37301f;
-  --tone-green: #a3c9a5;
-  --tone-green-soft: #243026;
-  --tone-blue: #9cc7e6;
-  --tone-blue-soft: #1f2d38;
+  --background: #1b1e20;
+  --foreground: #f4f4f2;
+  --card: #25282b;
+  --card-2: #2d3134;
+  --card-foreground: #f4f4f2;
+  --popover: #2d3134;
+  --popover-foreground: #f4f4f2;
+  --secondary: #2d3134;
+  --secondary-foreground: #f4f4f2;
+  --muted: #2d3134;
+  --muted-foreground: #a9aeb1;
+  --accent: #343a3e;
+  --accent-foreground: #f4f4f2;
+  --destructive: #f0a68c;
+  --destructive-foreground: #25282b;
+  --border: #383e42;
+  --input: #41474c;
+  --ring: #6fb1e5;
+  --ink-hover: #d6dadb;
+  --chart-1: #6fb1e5;
+  --chart-2: #3f7fbf;
+  --chart-3: #676b6e;
+  --chart-4: #d9805f;
+  --chart-5: #343a3e;
+  --radius: 8px;
+  --sidebar: #1b1e20;
+  --sidebar-foreground: #f4f4f2;
+  --sidebar-accent: #1f3a30;
+  --sidebar-accent-foreground: #f4f4f2;
+  --sidebar-border: #383e42;
+  --on-accent: #25282b;
+  --tone-red: #f0a68c;
+  --tone-red-soft: #45281f;
+  --tone-yellow: #e9c46a;
+  --tone-yellow-soft: #3d3420;
+  --tone-green: #8fcdb0;
+  --tone-green-soft: #1f3a30;
+  --tone-blue: #98cbec;
+  --tone-blue-soft: #22384c;
   --tone-purple: #c9b3e0;
   --tone-purple-soft: #2e2638;
-  --tone-red-inverse: #9f2f2d;
-  --tone-blue-inverse: #1f6c9f;
+  --tone-red-inverse: #a83c1c;
+  --tone-blue-inverse: #1e4c7c;
 }
 
 /* ---- ACCENT: primary color ---- */
@@ -229,23 +242,29 @@ html[data-theme="rose"] {
   --primary-hover: color-mix(in oklab, var(--accent-base) 84%, var(--background));
   --primary-soft: color-mix(in oklab, var(--accent-base) 7%, transparent);
   --primary-soft-2: color-mix(in oklab, var(--accent-base) 13%, transparent);
-  --ring: var(--accent-base);
-  --chart-1: var(--accent-base);
   --sidebar-primary: var(--accent-base);
   --sidebar-primary-foreground: var(--on-accent);
-  --sidebar-ring: var(--accent-base);
+  --sidebar-ring: var(--ring);
   --status-good: var(--tone-green);
   --status-warning: var(--tone-yellow);
   --status-serious: var(--tone-yellow);
   --status-critical: var(--tone-red);
 }
+html[data-theme="ink"] {
+  --primary-hover: var(--ink-hover);
+}
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
   .recharts-cartesian-axis-tick-value {
     fill: var(--muted-foreground);
@@ -253,11 +272,11 @@ html[data-theme="rose"] {
   html {
     @apply font-sans;
   }
-  /* Page titles are the one editorial moment on each screen. */
   h1 {
-    @apply font-serif;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+    font-weight: 400;
+    letter-spacing: -0.022em;
+    line-height: 1.12;
+    text-wrap: balance;
   }
 }
 

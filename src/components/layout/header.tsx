@@ -70,7 +70,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="truncate font-sans text-sm font-medium tracking-normal text-muted-foreground">
+        <h1 className="truncate text-sm font-medium tracking-normal text-muted-foreground">
           {t(titleKey as string)}
         </h1>
       </div>

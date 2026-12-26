@@ -229,7 +229,7 @@ export default function JoinPage() {
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-tone-red-soft">
             <MailX className="h-6 w-6 text-tone-red" />
           </div>
-          <CardTitle className="font-serif text-2xl tracking-tight text-foreground">
+          <CardTitle className="text-2xl font-normal tracking-tight text-foreground">
             {t(`fail.${failKey}Title`)}
           </CardTitle>
           <CardDescription className="text-muted-foreground">
@@ -289,7 +289,7 @@ export default function JoinPage() {
       <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
         <UsersRound className="h-6 w-6 text-primary" />
       </div>
-      <CardTitle className="font-serif text-2xl tracking-tight text-foreground">
+      <CardTitle className="text-2xl font-normal tracking-tight text-foreground">
         {t.rich('invitedTo', {
           name: peek.account_name,
           account: (chunks) => <span className="text-primary">{chunks}</span>,

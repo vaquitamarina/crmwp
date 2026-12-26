@@ -16,7 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { MessageSquare, CheckCircle, UsersRound } from "@/components/icons";
+import { Logo, CheckCircle, UsersRound } from "@/components/icons";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
@@ -107,7 +107,7 @@ function SignupPageInner() {
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <CheckCircle className="h-6 w-6 text-primary" />
             </div>
-            <CardTitle className="font-serif text-2xl tracking-tight text-foreground">
+            <CardTitle className="text-2xl font-normal tracking-tight text-foreground">
               {t("checkEmailTitle")}
             </CardTitle>
             <CardDescription className="text-muted-foreground">
@@ -148,10 +148,10 @@ function SignupPageInner() {
             {inviteToken ? (
               <UsersRound className="h-6 w-6 text-primary" />
             ) : (
-              <MessageSquare className="h-6 w-6 text-primary" />
+              <Logo className="text-primary" />
             )}
           </div>
-          <CardTitle className="font-serif text-2xl tracking-tight text-foreground">
+          <CardTitle className="text-2xl font-normal tracking-tight text-foreground">
             {inviteToken ? t("titleJoin") : t("title")}
           </CardTitle>
           <CardDescription className="text-muted-foreground">

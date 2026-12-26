@@ -1,5 +1,7 @@
 import * as Ph from "@phosphor-icons/react/ssr";
 import type { Icon, IconProps } from "@phosphor-icons/react";
+import type { SVGProps } from "react";
+import { LOGO_PATHS } from "@/lib/logo-paths";
 
 export type { Icon };
 
@@ -165,3 +167,32 @@ export const XIcon = /* @__PURE__ */ bold(Ph.XIcon);
 export const Zap = /* @__PURE__ */ bold(Ph.LightningIcon);
 export const ZoomIn = /* @__PURE__ */ bold(Ph.MagnifyingGlassPlusIcon);
 export const ZoomOut = /* @__PURE__ */ bold(Ph.MagnifyingGlassMinusIcon);
+
+// Pixel glyphs from the landing page. Use sparingly: the brand, a
+// confirmation and a hand-over. Size them in whole multiples of the
+// grid (logo 28×18, the others 9×9) so the pixels stay even.
+
+export function Logo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg width={28} height={18} viewBox="0 0 28 18" fill="currentColor" shapeRendering="crispEdges" aria-hidden {...props}>
+      <path d={LOGO_PATHS.body} />
+      <path opacity=".45" d={LOGO_PATHS.shade} />
+    </svg>
+  );
+}
+
+export function PixelCheck(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg width={18} height={18} viewBox="0 0 9 9" fill="currentColor" shapeRendering="crispEdges" aria-hidden {...props}>
+      <path d="M1 4h2v1h1v-1h1v-1h1v-1h1v-1h1v2h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1z" />
+    </svg>
+  );
+}
+
+export function PixelArrow(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg width={18} height={18} viewBox="0 0 9 9" fill="currentColor" shapeRendering="crispEdges" aria-hidden {...props}>
+      <path d="M1 4h4v-2h1v1h1v1h1v1h-1v1h-1v1h-1v-2h-4z" />
+    </svg>
+  );
+}

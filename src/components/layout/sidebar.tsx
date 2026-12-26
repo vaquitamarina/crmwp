@@ -14,6 +14,7 @@ import {
   GitBranch,
   LayoutDashboard,
   LogOut,
+  Logo,
   MessageSquare,
   Radio,
   Settings,
@@ -188,10 +189,8 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
             close button is hidden since the sidebar is always-visible. */}
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <MessageSquare className="h-4 w-4" />
-            </div>
-            <span className="font-serif text-lg font-medium tracking-tight text-foreground">
+            <Logo className="shrink-0 text-foreground" />
+            <span className="text-lg font-medium tracking-tight text-foreground">
               {t("title")}
             </span>
           </Link>

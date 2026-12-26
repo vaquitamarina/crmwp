@@ -69,8 +69,8 @@ export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
     id: "ink",
     name: "Ink",
-    tagline: "The default — near-black on warm paper.",
-    swatch: "#111111",
+    tagline: "The default. Ink on paper.",
+    swatch: "#25282b",
   },
   {
     id: "violet",
@@ -82,25 +82,25 @@ export const THEMES: ReadonlyArray<ThemeMeta> = [
     id: "emerald",
     name: "Emerald",
     tagline: "Growth-coded, nods at messaging without copying WhatsApp green.",
-    swatch: "#346538",
+    swatch: "#1f7a5c",
   },
   {
     id: "cobalt",
     name: "Cobalt",
     tagline: "Clean B2B-SaaS blue — calm and product-y.",
-    swatch: "#1f6c9f",
+    swatch: "#1e4c7c",
   },
   {
     id: "amber",
     name: "Amber",
     tagline: "Warm and friendly — feels good for SMB teams.",
-    swatch: "#8a5c00",
+    swatch: "#7a5c14",
   },
   {
     id: "rose",
     name: "Rose",
     tagline: "Bold and modern — D2C, creator-economy, lifestyle.",
-    swatch: "#9f2f2d",
+    swatch: "#a83c1c",
   },
 ];
 

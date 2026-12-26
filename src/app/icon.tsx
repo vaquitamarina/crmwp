@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
+import { LOGO_PATHS } from "@/lib/logo-paths";
 
-// Favicon: ink rounded square + white chat-square glyph, matching the
-// sidebar logo in `src/components/layout/sidebar.tsx`. Next.js renders
+// Favicon: the pixel logo at 1:1 on an ink square. Next.js renders
 // this at build time and auto-injects <link rel="icon"> into <head>.
 //
 // This route takes precedence over src/app/favicon.ico, which is the
@@ -21,21 +21,13 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#111111",
+          background: "#25282b",
           borderRadius: 6,
         }}
       >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        <svg width="28" height="18" viewBox="0 0 28 18" fill="#ffffff" shapeRendering="crispEdges">
+          <path d={LOGO_PATHS.body} />
+          <path opacity="0.45" d={LOGO_PATHS.shade} />
         </svg>
       </div>
     ),

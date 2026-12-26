@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
-import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
@@ -15,20 +15,20 @@ import {
   THEME_IDS,
 } from "@/lib/themes";
 
-const geist = Geist({
+const instrumentSans = localFont({
+  src: "./fonts/instrument-sans.woff2",
   variable: "--font-sans",
-  subsets: ["latin"],
+  weight: "400 700",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-// Editorial serif, used for page titles only (see `h1` in globals.css).
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
+// Code, API keys and JSON only.
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono.woff2",
+  variable: "--font-mono",
+  weight: "100 800",
+  display: "swap",
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,7 +59,7 @@ const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbfbfa",
+  themeColor: "#f4f4f2",
   colorScheme: "light dark",
 };
 
@@ -108,7 +108,7 @@ export default async function RootLayout({
       lang={locale}
       data-theme={DEFAULT_THEME}
       data-mode={DEFAULT_MODE}
-      className={`${geist.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
       // The `theme-boot` script below rewrites `data-theme` and
       // `data-mode` on <html> from localStorage before React hydrates,
       // so for any non-default choice the client DOM intentionally
