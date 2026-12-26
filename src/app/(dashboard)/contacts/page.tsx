@@ -1,5 +1,6 @@
 'use client';
 
+import { Vineta } from '@/components/ui/vineta';
 import { PageTitle } from '@/components/ui/page-title';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
@@ -44,7 +45,6 @@ import {
   Pencil,
   Trash2,
   Loader2,
-  Users,
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
@@ -599,12 +599,15 @@ export default function ContactsPage() {
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-12">
                   <div className="flex flex-col items-center gap-2">
-                    <Users className="size-8 text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">
-                      {hasActiveFilters
-                        ? t('noContactsMatch')
-                        : t('noContactsYet')}
-                    </p>
+                    {hasActiveFilters ? (
+                      <p className="text-sm text-muted-foreground">{t('noContactsMatch')}</p>
+                    ) : (
+                      <>
+                        <Vineta planta="semilla" className="mb-3" />
+                        <p className="text-lg text-foreground">{t('noContactsYet')}</p>
+                        <p className="text-sm whitespace-normal text-muted-foreground">{t('noContactsHint')}</p>
+                      </>
+                    )}
                     {!hasActiveFilters && (
                       <GatedButton
                         canAct={canEdit}

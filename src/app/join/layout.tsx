@@ -10,8 +10,8 @@
 // visitors through its login redirect. A dedicated layout
 // avoids both.
 //
-// Styling matches the login / signup pages — centered card on a
-// plain background — so the join experience feels like a
+// Styling matches the login / signup pages — a white panel over
+// the park, at sunset here — so the join experience feels like a
 // natural step in the auth funnel rather than a foreign page.
 //
 // Referrer-Policy: no-referrer
@@ -27,6 +27,7 @@
 
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { Escena } from '@/components/escena';
 
 export const metadata: Metadata = {
   referrer: 'no-referrer',
@@ -36,9 +37,5 @@ export const metadata: Metadata = {
 };
 
 export default function JoinLayout({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      {children}
-    </div>
-  );
+  return <Escena tarde>{children}</Escena>;
 }

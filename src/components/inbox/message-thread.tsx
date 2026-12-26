@@ -1,5 +1,6 @@
 "use client";
 
+import { Vineta } from "@/components/ui/vineta";
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -18,7 +19,6 @@ import type {
   InteractiveMessagePayload,
 } from "@/types";
 import {
-  MessageSquare,
   ChevronDown,
   UserPlus,
   Check,
@@ -964,13 +964,11 @@ export function MessageThread({
   if (!conversation || !contact) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center bg-chat p-6">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-          <MessageSquare className="h-8 w-8 text-muted-foreground" />
-        </div>
-        <h3 className="mt-4 text-sm font-medium text-muted-foreground">
+        <Vineta planta="girasol" />
+        <h3 className="mt-5 text-lg text-foreground">
           {t("selectConversation")}
         </h3>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-center text-sm text-muted-foreground">
           {t("selectConversationHint")}
         </p>
       </div>

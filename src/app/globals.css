@@ -321,6 +321,28 @@ html[data-theme="ink"] {
     var(--l) right center / calc(50% - 50px) 2px no-repeat;
 }
 
+/* Plant on a stepped patch of grass, 2px per drawn pixel. */
+.vineta {
+  position: relative;
+  width: 200px;
+  height: 100px;
+}
+.vineta::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 32px;
+  background: url(/arte/pasto-pie.png) -140px -30px / 1280px 88px no-repeat;
+  image-rendering: pixelated;
+  clip-path: polygon(0 16px, 8px 16px, 8px 10px, 20px 10px, 20px 0, 180px 0, 180px 10px, 192px 10px, 192px 16px, 100% 16px, 100% 24px, 188px 24px, 188px 28px, 168px 28px, 168px 100%, 32px 100%, 32px 28px, 12px 28px, 12px 24px, 0 24px);
+}
+.vineta img {
+  position: absolute;
+  bottom: 10px;
+  left: 60px;
+  image-rendering: pixelated;
+}
+
 @keyframes chat-enter {
   from {
     opacity: 0;

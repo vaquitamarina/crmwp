@@ -211,9 +211,9 @@ export default function JoinPage() {
   // ----- Loading state (peek pending OR auth not yet resolved) -----
   if (peek === null || authedUserId === undefined) {
     return (
-      <Card className="w-full max-w-md">
+      <Card className="w-full">
         <CardContent className="flex flex-col items-center gap-3 py-12">
-          <Loader2 className="size-6 animate-spin text-primary" />
+          <Loader2 className="size-6 animate-spin text-muted-foreground" />
           <p className="text-sm text-muted-foreground">{t('verifying')}</p>
         </CardContent>
       </Card>
@@ -224,14 +224,14 @@ export default function JoinPage() {
   if (!peek.ok) {
     const failKey = FAIL_KEY[peek.reason];
     return (
-      <Card className="w-full max-w-md">
-        <CardHeader className="justify-items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-tone-red-soft">
-            <MailX className="h-6 w-6 text-tone-red" />
+      <Card className="w-full">
+        <CardHeader>
+          <div className="mb-2 flex size-10 items-center justify-center rounded-[10px] bg-tone-red-soft">
+            <MailX className="size-5 text-tone-red" />
           </div>
-          <CardTitle className="text-2xl font-normal tracking-tight">
+          <CardTitle className="text-2xl"><h1>
             {t(`fail.${failKey}Title`)}
-          </CardTitle>
+          </h1></CardTitle>
           <CardDescription className="text-muted-foreground">
             {t(`fail.${failKey}Body`)}
           </CardDescription>
@@ -285,16 +285,16 @@ export default function JoinPage() {
 
   // ----- Peek OK -----
   const inviteHeader = (
-    <CardHeader className="justify-items-center text-center">
-      <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-        <UsersRound className="h-6 w-6 text-primary" />
+    <CardHeader>
+      <div className="mb-2 flex size-10 items-center justify-center rounded-[10px] bg-tone-green-soft text-tone-green">
+        <UsersRound className="size-5" />
       </div>
-      <CardTitle className="text-2xl font-normal tracking-tight">
+      <CardTitle className="text-2xl"><h1>
         {t.rich('invitedTo', {
           name: peek.account_name,
-          account: (chunks) => <span className="text-primary">{chunks}</span>,
+          account: (chunks) => <span>{chunks}</span>,
         })}
-      </CardTitle>
+      </h1></CardTitle>
       <CardDescription className="text-muted-foreground">
         {t.rich('joinAs', {
           role: tRoles(peek.role),
@@ -305,7 +305,7 @@ export default function JoinPage() {
           }),
           badge: (chunks) => (
             <span className="inline-flex items-center gap-1 text-foreground">
-              <ShieldCheck className="size-3.5 text-primary" />
+              <ShieldCheck className="size-3.5 text-tone-green" />
               {chunks}
             </span>
           ),
@@ -318,7 +318,7 @@ export default function JoinPage() {
   if (authedUserId) {
     return (
       <>
-        <Card className="w-full max-w-md">
+        <Card className="w-full">
           {inviteHeader}
           <CardContent className="flex flex-col gap-3">
             <Button
@@ -338,7 +338,7 @@ export default function JoinPage() {
                 </>
               )}
             </Button>
-            <p className="text-center text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t('acceptNote', { name: peek.account_name })}
             </p>
           </CardContent>
@@ -403,7 +403,7 @@ export default function JoinPage() {
 
   // ----- Not authed: prompt to sign up or sign in -----
   return (
-    <Card className="w-full max-w-md">
+    <Card className="w-full">
       {inviteHeader}
       <CardContent className="flex flex-col gap-2">
         <Link href={`/signup?invite=${encodeURIComponent(token!)}`}>

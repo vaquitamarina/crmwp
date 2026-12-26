@@ -352,7 +352,9 @@
       "noConversations": "Nenhuma conversa encontrada",
       "noMessagesYet": "Nenhuma mensagem ainda",
       "unknown": "Desconhecido",
-      "newMessage": "Nova mensagem"
+      "newMessage": "Nova mensagem",
+      "emptyTitle": "Ainda não há conversas",
+      "emptyHint": "Quando um cliente escrever pelo WhatsApp, a conversa aparecerá aqui."
     },
     "messageThread": {
       "backToConversations": "Voltar às conversas",
@@ -610,7 +612,8 @@
       "toastBulkDeleted": "{count, plural, =1 {# contato excluído} other {# contatos excluídos}}",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Remover o filtro {name}",
-      "selectContact": "Selecionar {name}"
+      "selectContact": "Selecionar {name}",
+      "noContactsHint": "Adicione o primeiro manualmente ou importe sua lista em um CSV."
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -818,7 +821,9 @@
         "proposalSent": "Proposta enviada",
         "negotiation": "Negociação",
         "won": "Ganho"
-      }
+      },
+      "noDealsYet": "Ainda não há negócios neste pipeline",
+      "noDealsHint": "Adicione o primeiro e mova-o de etapa conforme avançar."
     },
     "board": {
       "dropDealHere": "Solte um negócio aqui",
@@ -3123,5 +3128,27 @@
     "signupDisabled": "New sign-ups are disabled.",
     "sessionExpired": "Your session expired. Sign in again.",
     "network": "Could not reach the server. Check your connection and try again."
+  },
+  "Escena": {
+    "dayLabel": "Pixel art de uma tarde ensolarada em um parque: um menino lê um livro encostado em uma árvore. Em primeiro plano, um notebook aberto na grama mostra uma conversa de WhatsApp que se responde sozinha.",
+    "sunsetLabel": "Pixel art do mesmo parque ao entardecer. O menino fechou o livro e sorri ao lado do notebook.",
+    "pause": "Pausar animação",
+    "resume": "Retomar animação",
+    "maria": "María",
+    "jorge": "Jorge",
+    "lucia": "Lucía",
+    "aiReplies": "A IA responde",
+    "chat1": "Oi, quanto custa o sofá cinza?",
+    "chat2": "Oi, María! Custa $480. Podemos enviar?",
+    "chat3": "Sim, por favor",
+    "chat4": "Certo. Para qual cidade?"
+  },
+  "ErrorPages": {
+    "notFoundTitle": "Esta página não existe",
+    "notFoundDesc": "O link pode ter mudado ou o endereço pode ter um erro.",
+    "goHome": "Ir para o início",
+    "errorTitle": "Algo não carregou direito",
+    "errorDesc": "Tente de novo. Se continuar assim, espere alguns minutos e volte.",
+    "retry": "Tentar de novo"
   }
 }

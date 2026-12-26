@@ -1,5 +1,6 @@
 "use client";
 
+import { Vineta } from "@/components/ui/vineta";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Pipeline, PipelineStage, Deal } from "@/types";
@@ -394,12 +395,12 @@ export default function PipelinesPage() {
 
       {/* Board */}
       {pipelines.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-20">
-          <GitBranch className="h-12 w-12 text-muted-foreground" />
-          <h3 className="mt-4 text-lg font-medium text-foreground">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card px-6 py-16 text-center">
+          <Vineta planta="brote" />
+          <h3 className="mt-5 text-lg text-foreground">
             {t("noPipelinesYet")}
           </h3>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {t("createToStartTracking")}
           </p>
           <GatedButton
@@ -422,6 +423,13 @@ export default function PipelinesPage() {
             onAddDeal={handleAddDeal}
             onEditDeal={handleEditDeal}
           />
+          {stages.length > 0 && deals.length === 0 && (
+            <div className="mt-10 flex flex-col items-center text-center">
+              <Vineta planta="brote" />
+              <p className="mt-5 text-lg text-foreground">{t("noDealsYet")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("noDealsHint")}</p>
+            </div>
+          )}
         </>
       )}
 

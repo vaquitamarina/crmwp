@@ -352,7 +352,9 @@
       "noConversations": "No se encontraron conversaciones",
       "noMessagesYet": "Aún no hay mensajes",
       "unknown": "Desconocido",
-      "newMessage": "Nuevo mensaje"
+      "newMessage": "Nuevo mensaje",
+      "emptyTitle": "Aún no hay conversaciones",
+      "emptyHint": "Cuando un cliente te escriba por WhatsApp, aparecerá aquí."
     },
     "messageThread": {
       "backToConversations": "Volver a las conversaciones",
@@ -610,7 +612,8 @@
       "toastBulkDeleted": "{count} contactos eliminados",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Quitar el filtro {name}",
-      "selectContact": "Seleccionar {name}"
+      "selectContact": "Seleccionar {name}",
+      "noContactsHint": "Agrega el primero a mano o importa tu lista en un CSV."
     },
     "form": {
       "addTitle": "Agregar contacto",
@@ -818,7 +821,9 @@
         "proposalSent": "Propuesta enviada",
         "negotiation": "Negociación",
         "won": "Ganado"
-      }
+      },
+      "noDealsYet": "Aún no hay negocios en este embudo",
+      "noDealsHint": "Agrega el primero y muévelo de etapa a medida que avance."
     },
     "board": {
       "dropDealHere": "Suelta un negocio aquí",
@@ -3123,5 +3128,27 @@
     "signupDisabled": "El registro de cuentas nuevas está deshabilitado.",
     "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión.",
     "network": "No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo."
+  },
+  "Escena": {
+    "dayLabel": "Pixel art de una tarde soleada en un parque: un chico lee un libro recostado contra un árbol. En primer plano, una laptop abierta sobre el pasto muestra una conversación de WhatsApp que se responde sola.",
+    "sunsetLabel": "Pixel art del mismo parque al atardecer. El chico cerró el libro y sonríe junto a su laptop.",
+    "pause": "Pausar animación",
+    "resume": "Reanudar animación",
+    "maria": "María",
+    "jorge": "Jorge",
+    "lucia": "Lucía",
+    "aiReplies": "Responde la IA",
+    "chat1": "Hola, ¿qué precio tiene el sofá gris?",
+    "chat2": "¡Hola, María! Cuesta $480. ¿Te lo enviamos?",
+    "chat3": "Sí, por favor",
+    "chat4": "Listo. ¿A qué ciudad?"
+  },
+  "ErrorPages": {
+    "notFoundTitle": "Esta página no existe",
+    "notFoundDesc": "Puede que el enlace haya cambiado o que la dirección tenga un error.",
+    "goHome": "Ir al inicio",
+    "errorTitle": "Algo no cargó bien",
+    "errorDesc": "Vuelve a intentarlo. Si sigue igual, espera unos minutos y entra otra vez.",
+    "retry": "Volver a intentar"
   }
 }

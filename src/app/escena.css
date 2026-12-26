@@ -1,0 +1,133 @@
+/* Park scenes behind the sign-in, invitation and error screens, copied from
+   the landing's estilos.css. --px is the size of one drawn pixel. The panel
+   sits on the left; on portrait screens it goes on top of the scene. */
+.escena-marco {
+  --paso: 1px;
+  --px: round(up, max(100vw / 640, 100svh / 440), var(--paso));
+  --margen: clamp(16px, 4vw, 64px);
+  --panel: 420px;
+  /* Drawing x where the laptop starts: the panel must end before it. */
+  --laptop: 278;
+  --centro: 465;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: max(100svh - 56px, 560px);
+  padding: 40px var(--margen);
+  overflow-x: clip;
+  background: #dfe9df;
+}
+.escena-marco.tarde {
+  --laptop: 374;
+  min-height: 100svh;
+  overflow: clip;
+  background: #fde2a0;
+}
+@media (min-resolution: 1.5dppx) {
+  .escena-marco {
+    --paso: 0.5px;
+  }
+}
+@supports not (width: round(up, 1px, 1px)) {
+  .escena-marco {
+    --px: max(100vw / 640, 100svh / 440);
+  }
+}
+.escena-marco img {
+  display: block;
+  image-rendering: pixelated;
+}
+.escena-marco > .cielo {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(100% - 116 * var(--px));
+}
+.escena {
+  position: absolute;
+  bottom: 0;
+  left: clamp(100vw - 640 * var(--px), var(--margen) + var(--panel) + 32px - var(--laptop) * var(--px), 0px);
+  width: calc(640 * var(--px));
+  height: calc(440 * var(--px));
+}
+.escena img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.escena-marco .frente {
+  position: absolute;
+  bottom: calc(-14 * var(--px));
+  left: 0;
+  z-index: 2;
+  width: calc(640 * var(--px));
+  max-width: none;
+  height: calc(72 * var(--px));
+  pointer-events: none;
+}
+.escena > i {
+  position: absolute;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+}
+.escena-panel {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: var(--panel);
+}
+
+/* Laptop screen: --u is the text size, tied to the drawn pixel. */
+.pantalla { --u: max(11px, 5 * var(--px)); position: absolute; left: calc(299 * var(--px)); top: calc(244 * var(--px)); width: calc(146 * var(--px)); height: calc(91 * var(--px)); display: grid; grid-template: calc(2.1 * var(--u)) minmax(0, 1fr) / calc(6.6 * var(--u)) minmax(0, 1fr); overflow: hidden; background: #ece7db; color: #25282b; font-size: var(--u); line-height: 1.28; }
+.pantalla b { font-weight: 500; }
+.p-lista { grid-row: 1 / -1; background: #fff; border-right: 1px solid #d3d8d1; }
+.p-lista li { display: flex; align-items: center; gap: .5em; padding: .55em .5em; }
+.p-lista .activa { background: #dcf1de; }
+.p-lista i { flex: none; display: grid; place-items: center; width: 1.7em; height: 1.7em; background: var(--c); color: #fff; font-style: normal; font-weight: 600; }
+.p-cabeza { display: flex; align-items: center; justify-content: space-between; gap: .6em; padding: 0 .7em; background: #18684e; color: #fff; white-space: nowrap; }
+.p-cabeza span { font-size: .9em; color: #dcf1de; }
+.p-chat { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: .45em; padding: .6em; overflow: hidden; }
+.p-chat p { --e: var(--px); flex: none; max-width: 84%; padding: .4em .7em; background: #fff; clip-path: polygon(0 var(--e), var(--e) var(--e), var(--e) 0, calc(100% - var(--e)) 0, calc(100% - var(--e)) var(--e), 100% var(--e), 100% calc(100% - var(--e)), calc(100% - var(--e)) calc(100% - var(--e)), calc(100% - var(--e)) 100%, var(--e) 100%, var(--e) calc(100% - var(--e)), 0 calc(100% - var(--e))); }
+.p-chat .yo { align-self: flex-end; background: #c9ecc6; }
+
+.pagina { left: calc(498 * var(--px)); top: calc(318 * var(--px)); width: calc(34 * var(--px)); height: calc(26 * var(--px)); background-image: url(/arte/chico-pagina.png); background-size: 400% 100%; }
+.hoja { left: calc(500 * var(--px)); top: calc(232 * var(--px)); width: calc(5 * var(--px)); height: calc(4 * var(--px)); background-image: url(/arte/hoja.png); background-size: 100% 100%; opacity: 0; }
+.h2 { left: calc(560 * var(--px)); }
+.h3 { left: calc(478 * var(--px)); }
+.mariposa { left: calc(252 * var(--px)); top: calc(372 * var(--px)); width: calc(9 * var(--px)); height: calc(8 * var(--px)); background-image: url(/arte/mariposa.png); background-size: 200% 100%; }
+
+.pausa { display: none; position: absolute; z-index: 3; right: var(--margen); bottom: 26px; min-height: 44px; padding: 0 14px; border-radius: 8px; background: rgb(14 54 48 / .72); color: #fff; font-size: 14px; cursor: pointer; --ring: #fff; }
+.pausa:hover { background: rgb(14 54 48 / .92); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pausa { display: block; }
+  .deriva { animation: deriva 80s ease-in-out infinite alternate; }
+  .pagina { animation: pagina 11s steps(1) infinite; }
+  .hoja { animation: hoja 17s linear infinite 3s; }
+  .h2 { animation-delay: 9s; }
+  .h3 { animation-delay: 14s; animation-duration: 21s; }
+  .mariposa { animation: aleteo .5s steps(1) infinite, vuelo 34s ease-in-out infinite; }
+  .quieta :is(i, img) { animation-play-state: paused; }
+}
+@keyframes deriva { to { transform: translateX(calc(-22 * var(--px))); } }
+@keyframes pagina { 0%, 96%, 100% { background-position-x: 0; } 92% { background-position-x: 100%; } 93.4% { background-position-x: 66.667%; } 94.7% { background-position-x: 33.333%; } }
+@keyframes hoja { 0% { opacity: 0; transform: none; } 3% { opacity: 1; } 15% { transform: translate(calc(-16 * var(--px)), calc(34 * var(--px))); } 28% { transform: translate(calc(2 * var(--px)), calc(74 * var(--px))) scaleX(-1); } 42% { opacity: 1; transform: translate(calc(-20 * var(--px)), calc(146 * var(--px))); } 55%, 100% { opacity: 0; transform: translate(calc(-20 * var(--px)), calc(146 * var(--px))); } }
+@keyframes aleteo { 50% { background-position-x: 100%; } }
+@keyframes vuelo { 0%, 100% { transform: none; } 20% { transform: translate(calc(24 * var(--px)), calc(-22 * var(--px))); } 42% { transform: translate(calc(-30 * var(--px)), calc(-34 * var(--px))); } 60% { transform: translate(calc(-70 * var(--px)), calc(-8 * var(--px))); } 80% { transform: translate(calc(-34 * var(--px)), calc(8 * var(--px))); } }
+
+@media (max-aspect-ratio: 1/1) {
+  .escena-marco { flex-direction: column; justify-content: flex-start; padding-block: 24px calc(145 * var(--px)); }
+  .escena { left: clamp(100vw - 640 * var(--px), 50vw - var(--centro) * var(--px), 0px); }
+  .pantalla { left: calc(375 * var(--px)); top: calc(310 * var(--px)); width: calc(108 * var(--px)); height: calc(69 * var(--px)); grid-template-columns: minmax(0, 1fr); }
+  .p-lista, .p-chat p:first-child { display: none; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { /* phone on its side */
+  .escena-marco { --panel: 340px; }
+  .pantalla { grid-template-columns: minmax(0, 1fr); }
+  .p-lista, .p-chat p:first-child { display: none; }
+}
+@media (max-width: 359px) {
+  .p-chat p:nth-child(2) { display: none; }
+}

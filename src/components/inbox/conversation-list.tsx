@@ -1,5 +1,6 @@
 "use client";
 
+import { Vineta } from "@/components/ui/vineta";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -426,6 +427,12 @@ export function ConversationList({
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          </div>
+        ) : conversations.length === 0 ? (
+          <div className="flex flex-col items-center px-6 py-12 text-center">
+            <Vineta planta="girasol" className="mb-5 lg:hidden" />
+            <p className="text-lg text-foreground">{t("emptyTitle")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("emptyHint")}</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="px-4 py-12 text-center">

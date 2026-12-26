@@ -352,7 +352,9 @@
       "noConversations": "No conversations found",
       "noMessagesYet": "No messages yet",
       "unknown": "Unknown",
-      "newMessage": "New message"
+      "newMessage": "New message",
+      "emptyTitle": "No conversations yet",
+      "emptyHint": "When a customer messages you on WhatsApp, it will show up here."
     },
     "messageThread": {
       "backToConversations": "Back to conversations",
@@ -610,7 +612,8 @@
       "toastBulkDeleted": "{count} contacts deleted",
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
-      "selectContact": "Select {name}"
+      "selectContact": "Select {name}",
+      "noContactsHint": "Add the first one by hand or import your list as a CSV."
     },
     "form": {
       "addTitle": "Add Contact",
@@ -818,7 +821,9 @@
         "proposalSent": "Proposal Sent",
         "negotiation": "Negotiation",
         "won": "Won"
-      }
+      },
+      "noDealsYet": "No deals in this pipeline yet",
+      "noDealsHint": "Add the first one and move it along as it progresses."
     },
     "board": {
       "dropDealHere": "Drop a deal here",
@@ -3123,5 +3128,27 @@
     "signupDisabled": "New sign-ups are disabled.",
     "sessionExpired": "Your session expired. Sign in again.",
     "network": "Could not reach the server. Check your connection and try again."
+  },
+  "Escena": {
+    "dayLabel": "Pixel art of a sunny afternoon in a park: a boy reads a book leaning against a tree. In the foreground, a laptop open on the grass shows a WhatsApp conversation that answers itself.",
+    "sunsetLabel": "Pixel art of the same park at sunset. The boy has closed his book and smiles next to his laptop.",
+    "pause": "Pause animation",
+    "resume": "Resume animation",
+    "maria": "María",
+    "jorge": "Jorge",
+    "lucia": "Lucía",
+    "aiReplies": "AI is replying",
+    "chat1": "Hi, how much is the grey sofa?",
+    "chat2": "Hi, María! It's $480. Shall we ship it to you?",
+    "chat3": "Yes, please",
+    "chat4": "Done. Which city?"
+  },
+  "ErrorPages": {
+    "notFoundTitle": "This page doesn't exist",
+    "notFoundDesc": "The link may have changed, or the address may have a typo.",
+    "goHome": "Go to home",
+    "errorTitle": "Something didn't load properly",
+    "errorDesc": "Try again. If it keeps happening, wait a few minutes and come back.",
+    "retry": "Try again"
   }
 }

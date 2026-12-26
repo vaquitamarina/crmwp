@@ -51,91 +51,85 @@ export default function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="justify-items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <CheckCircle className="h-6 w-6 text-primary" />
-            </div>
-            <CardTitle className="text-2xl font-normal tracking-tight">
-              {t("checkEmailTitle")}
-            </CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t.rich("checkEmailDesc", {
-                email,
-                strong: (chunks) => (
-                  <span className="text-foreground">{chunks}</span>
-                ),
-              })}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/login">
-              <Button
-                variant="outline"
-                className="w-full"
-              >
-                {t("backToSignIn")}
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="w-full">
+        <CardHeader>
+          <div className="mb-2 flex size-10 items-center justify-center rounded-[10px] bg-tone-green-soft text-tone-green">
+            <CheckCircle className="size-5" />
+          </div>
+          <CardTitle className="text-2xl"><h1>
+            {t("checkEmailTitle")}
+          </h1></CardTitle>
+          <CardDescription className="text-muted-foreground">
+            {t.rich("checkEmailDesc", {
+              email,
+              strong: (chunks) => (
+                <span className="text-foreground">{chunks}</span>
+              ),
+            })}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link href="/login">
+            <Button
+              variant="outline"
+              className="w-full"
+            >
+              {t("backToSignIn")}
+            </Button>
+          </Link>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="justify-items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Logo className="text-primary" />
-          </div>
-          <CardTitle className="text-2xl font-normal tracking-tight">{t("title")}</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {t("desc")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleReset} className="flex flex-col gap-4">
-            {error && (
-              <div className="rounded-lg border border-tone-red-line bg-tone-red-soft px-4 py-3 text-sm text-tone-red">
-                {error}
-              </div>
-            )}
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-muted-foreground">
-                {t("emailLabel")}
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder={t("emailPlaceholder")}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+    <Card className="w-full">
+      <CardHeader>
+        <Logo className="mb-3 text-foreground" />
+        <CardTitle className="text-2xl"><h1>{t("title")}</h1></CardTitle>
+        <CardDescription className="text-muted-foreground">
+          {t("desc")}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleReset} className="flex flex-col gap-4">
+          {error && (
+            <div className="rounded-lg border border-tone-red-line bg-tone-red-soft px-4 py-3 text-sm text-tone-red">
+              {error}
             </div>
+          )}
 
-            <Button
-              type="submit"
-              disabled={loading}
-              className="mt-2 w-full"
-            >
-              {loading ? t("sending") : t("sendLink")}
-            </Button>
-          </form>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="email" className="text-muted-foreground">
+              {t("emailLabel")}
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder={t("emailPlaceholder")}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-          <Link
-            href="/login"
-            className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          <Button
+            type="submit"
+            disabled={loading}
+            className="mt-2 w-full"
           >
-            <ArrowLeft className="h-4 w-4" />
-            {t("backToSignIn")}
-          </Link>
-        </CardContent>
-      </Card>
-    </div>
+            {loading ? t("sending") : t("sendLink")}
+          </Button>
+        </form>
+
+        <Link
+          href="/login"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t("backToSignIn")}
+        </Link>
+      </CardContent>
+    </Card>
   );
 }

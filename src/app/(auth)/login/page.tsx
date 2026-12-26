@@ -85,97 +85,89 @@ function LoginPageInner() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="justify-items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            {inviteToken ? (
-              <UsersRound className="h-6 w-6 text-primary" />
-            ) : (
-              <Logo className="text-primary" />
-            )}
+    <Card className="w-full">
+      <CardHeader>
+        <Logo className="mb-3 text-foreground" />
+        <CardTitle className="text-2xl"><h1>
+          {inviteToken ? t('titleAccept') : t('titleWelcome')}
+        </h1></CardTitle>
+        <CardDescription className="text-muted-foreground">
+          {inviteToken
+            ? t('descAccept')
+            : t('descWelcome')}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleLogin} className="flex flex-col gap-4">
+          {linkErrorMessage && !error && (
+            <div className="rounded-lg border border-tone-yellow-line bg-tone-yellow-soft px-4 py-3 text-sm text-tone-yellow">
+              {linkErrorMessage}
+            </div>
+          )}
+          {error && (
+            <div className="rounded-lg border border-tone-red-line bg-tone-red-soft px-4 py-3 text-sm text-tone-red">
+              {error}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="email" className="text-muted-foreground">
+              {t('emailLabel')}
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder={t('emailPlaceholder')}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
           </div>
-          <CardTitle className="text-2xl font-normal tracking-tight">
-            {inviteToken ? t('titleAccept') : t('titleWelcome')}
-          </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {inviteToken
-              ? t('descAccept')
-              : t('descWelcome')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin} className="flex flex-col gap-4">
-            {linkErrorMessage && !error && (
-              <div className="rounded-lg border border-tone-yellow-line bg-tone-yellow-soft px-4 py-3 text-sm text-tone-yellow">
-                {linkErrorMessage}
-              </div>
-            )}
-            {error && (
-              <div className="rounded-lg border border-tone-red-line bg-tone-red-soft px-4 py-3 text-sm text-tone-red">
-                {error}
-              </div>
-            )}
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-muted-foreground">
-                {t('emailLabel')}
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder={t('emailPlaceholder')}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="password" className="text-muted-foreground">
-                {t('passwordLabel')}
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder={t('passwordPlaceholder')}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              {/* Below the input so Tab goes email -> password -> link. */}
-              <Link
-                href="/forgot-password"
-                className="self-end text-sm text-primary hover:text-primary/80"
-              >
-                {t('forgotPassword')}
-              </Link>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={loading}
-              className="mt-2 w-full"
-            >
-              {loading ? t('signingIn') : t('signIn')}
-            </Button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            {t('noAccount')}{" "}
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="password" className="text-muted-foreground">
+              {t('passwordLabel')}
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              placeholder={t('passwordPlaceholder')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            {/* Below the input so Tab goes email -> password -> link. */}
             <Link
-              href={
-                inviteToken
-                  ? `/signup?invite=${encodeURIComponent(inviteToken)}`
-                  : "/signup"
-              }
-              className="text-primary hover:text-primary/80"
+              href="/forgot-password"
+              className="self-end text-sm text-foreground underline underline-offset-4 hover:text-muted-foreground"
             >
-              {t('createAccount')}
+              {t('forgotPassword')}
             </Link>
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+          </div>
+
+          <Button
+            type="submit"
+            disabled={loading}
+            className="mt-2 w-full"
+          >
+            {loading ? t('signingIn') : t('signIn')}
+          </Button>
+        </form>
+
+        <p className="mt-6 text-sm text-muted-foreground">
+          {t('noAccount')}{" "}
+          <Link
+            href={
+              inviteToken
+                ? `/signup?invite=${encodeURIComponent(inviteToken)}`
+                : "/signup"
+            }
+            className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
+          >
+            {t('createAccount')}
+          </Link>
+        </p>
+      </CardContent>
+    </Card>
   );
 }
