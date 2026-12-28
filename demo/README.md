@@ -48,7 +48,7 @@ Muestra cuántos contactos borrará y pide escribir el nombre de la cuenta. Borr
 ## Límites conocidos
 
 - El bot no contesta notas de voz, fotos sin texto ni stickers. Si el primer mensaje es una nota de voz, tampoco envía el saludo.
-- Si la IA falla o se queda sin saldo, el bot no contesta. Las emergencias con frases claras y QUIERO INFO sí funcionan, porque no usan la IA.
+- Si la IA está saturada, el bot reintenta hasta 25 segundos. Si sigue fallando o se queda sin saldo, no contesta. Las emergencias con frases claras y QUIERO INFO sí funcionan, porque no usan la IA.
 - Con el plan gratuito de Gemini, el bot deja sin respuesta los mensajes que pasen de 15 por minuto entre todos los chats. Active la facturación antes de poner anuncios.
 - Si el CRM corre en su computadora con ngrok, el bot solo contesta mientras esté encendida y con internet.
 - Después de 20 respuestas en un chat, el bot se detiene hasta que alguien pulse **Tomar el control** y luego **Reanudar IA**.

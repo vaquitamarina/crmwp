@@ -61,6 +61,8 @@ Please install this update soon.
 - A line `[[SALUDO: text]]` in the agent's instructions makes its first
   reply open with that exact text.
 - Gemini replies are no longer cut off mid-sentence.
+- The auto-reply bot tries again, for up to 25 seconds, when the AI
+  provider is overloaded. Before, the customer got no answer.
 
 ### Fixed
 

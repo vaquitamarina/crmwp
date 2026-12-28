@@ -2,7 +2,8 @@ import { supabaseAdmin } from './admin-client'
 import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
-import { generateReply } from './generate'
+import { generateReply, type GenerateArgs } from './generate'
+import { AiError, type GenerateResult } from './types'
 import { buildSystemPrompt } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
@@ -137,7 +138,7 @@ export async function dispatchInboundToAiReply(
       knowledge,
     })
 
-    const { text, handoff, appointment, usage } = await generateReply({
+    const { text, handoff, appointment, usage } = await generateWithRetry({
       config,
       systemPrompt,
       messages,
@@ -257,6 +258,33 @@ export async function dispatchInboundToAiReply(
     })
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
+  }
+}
+
+const RETRY_DELAYS_MS = [2_000, 5_000, 10_000]
+/** The webhook gets 60 s in all and one call may take 30 s. */
+const RETRY_WINDOW_MS = 25_000
+const RETRYABLE_CODES = new Set(['provider_busy', 'rate_limited', 'network_error'])
+
+/** Nobody is there to press "send" again, so wait out a brief AI outage. */
+async function generateWithRetry(args: GenerateArgs): Promise<GenerateResult> {
+  const startedAt = Date.now()
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await generateReply(args)
+    } catch (err) {
+      const delay = RETRY_DELAYS_MS[attempt]
+      if (
+        !(err instanceof AiError) ||
+        !RETRYABLE_CODES.has(err.code) ||
+        delay === undefined ||
+        Date.now() - startedAt + delay > RETRY_WINDOW_MS
+      ) {
+        throw err
+      }
+      console.warn(`[ai auto-reply] ${err.code}, retrying in ${delay} ms`)
+      await new Promise((resolve) => setTimeout(resolve, delay))
+    }
   }
 }
 

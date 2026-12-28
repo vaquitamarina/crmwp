@@ -83,7 +83,9 @@ export async function providerHttpError(
       ? 'invalid_key'
       : status === 429
         ? 'rate_limited'
-        : 'provider_error'
+        : status >= 500
+          ? 'provider_busy'
+          : 'provider_error'
   const base =
     code === 'invalid_key'
       ? t('ai.invalidKey', { provider })

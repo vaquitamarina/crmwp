@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { AiConfig } from './types'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { AiError, type AiConfig } from './types'
 
 // Shared, hoisted mock state so the module mocks can close over it.
 const h = vi.hoisted(() => ({
@@ -412,5 +412,46 @@ describe('dispatchInboundToAiReply — appointment requests', () => {
   it('records nothing without a request', async () => {
     await dispatchInboundToAiReply(ARGS)
     expect(h.recordAppointmentRequest).not.toHaveBeenCalled()
+  })
+})
+
+describe('dispatchInboundToAiReply — provider outages', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  const run = async () => {
+    const done = dispatchInboundToAiReply(ARGS)
+    await vi.runAllTimersAsync()
+    await done
+  }
+
+  it('retries while the provider is busy, then sends once', async () => {
+    h.generateReply
+      .mockRejectedValueOnce(new AiError('503', { code: 'provider_busy' }))
+      .mockRejectedValueOnce(new AiError('429', { code: 'rate_limited' }))
+      .mockResolvedValue({ text: 'Hello!', handoff: false })
+    await run()
+    expect(h.generateReply).toHaveBeenCalledTimes(3)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
+  it('gives up after four attempts', async () => {
+    h.generateReply.mockRejectedValue(new AiError('503', { code: 'provider_busy' }))
+    await run()
+    expect(h.generateReply).toHaveBeenCalledTimes(4)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+  })
+
+  it('does not retry a rejected key', async () => {
+    h.generateReply.mockRejectedValue(new AiError('401', { code: 'invalid_key' }))
+    await run()
+    expect(h.generateReply).toHaveBeenCalledTimes(1)
   })
 })
