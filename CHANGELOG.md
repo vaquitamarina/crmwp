@@ -44,6 +44,20 @@ Please install this update soon.
 - **Google Gemini as an AI provider.** Pick it under Settings → AI
   Assistant and paste a key from Google AI Studio. **Migration
   required:** apply `supabase/migrations/075_ai_gemini.sql` after 074.
+- **Sales demo for dental clinics.** A clinic template plus commands to
+  load it, test the bot and clean up afterwards. See `demo/README.md`.
+- **Appointment requests from the AI agent.** An account with a
+  "Solicitud de cita" tag and a "Citas" pipeline can have the agent tag
+  the contact and open a card with name, treatment and preferred time.
+
+### Changed
+
+- When the AI agent hands a chat to a person, it now tells the customer
+  so, and the chat is marked pending. "Take over" marks it pending too,
+  and "Resume AI" reopens it.
+- A teammate who replies from the inbox now stops the AI agent in that
+  chat, without pressing "Take over". Templates do not stop it.
+- The AI agent knows the current date and time in Lima.
 
 ### Fixed
 

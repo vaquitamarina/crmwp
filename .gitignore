@@ -44,3 +44,6 @@ next-env.d.ts
 
 # supabase
 supabase/.temp/
+
+# prospects loaded into the sales demo
+/demo/clinica-*.json

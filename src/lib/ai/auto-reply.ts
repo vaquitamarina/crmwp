@@ -6,6 +6,7 @@ import { generateReply } from './generate'
 import { buildSystemPrompt } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
+import { recordAppointmentRequest } from './appointment'
 import { latestUserMessage } from './query'
 import {
   engineSendText,
@@ -136,7 +137,7 @@ export async function dispatchInboundToAiReply(
       knowledge,
     })
 
-    const { text, handoff, usage } = await generateReply({
+    const { text, handoff, appointment, usage } = await generateReply({
       config,
       systemPrompt,
       messages,
@@ -156,22 +157,43 @@ export async function dispatchInboundToAiReply(
       usage,
     })
 
+    if (appointment) {
+      await recordAppointmentRequest(db, {
+        accountId,
+        userId: configOwnerUserId,
+        contactId,
+        conversationId,
+        appointment,
+      })
+    }
+
     if (handoff || !text) {
       // The model can't (or shouldn't) answer — stop auto-replying on
       // this thread and hand it to a human. We (a) pause the bot here
       // (sticky until re-enabled), (b) route the conversation to the
       // configured handoff agent — null leaves it in the shared queue —
-      // and (c) leave a short internal note so whoever picks it up has
-      // context. Assigning fires the `on_conversation_assigned` trigger,
-      // which notifies the agent.
+      // (c) mark it pending with a short internal note so whoever picks it
+      // up has context, and (d) send the model's closing line, if it wrote
+      // one, so the customer isn't left in silence. Assigning fires the
+      // `on_conversation_assigned` trigger, which notifies the agent.
       const summary = buildHandoffSummary({
         messages,
         replyCount: conv.ai_reply_count ?? 0,
       })
-      await db
+      // Only the run that flips the flag gets a row back, so two quick
+      // inbounds can't both send a closing line.
+      const { data: paused, error: pauseErr } = await db
         .from('conversations')
-        .update({ ai_autoreply_disabled: true, ai_handoff_summary: summary })
+        .update({
+          ai_autoreply_disabled: true,
+          ai_handoff_summary: summary,
+          status: 'pending',
+        })
         .eq('id', conversationId)
+        .eq('ai_autoreply_disabled', false)
+        .select('assigned_agent_id')
+        .maybeSingle()
+      if (pauseErr) console.error('[ai auto-reply] pause failed:', pauseErr)
       // Only set the assignee when a target is configured AND the thread
       // isn't already owned — never stomp an existing human assignment.
       if (config.handoffAgentId) {
@@ -180,6 +202,18 @@ export async function dispatchInboundToAiReply(
           .update({ assigned_agent_id: config.handoffAgentId })
           .eq('id', conversationId)
           .is('assigned_agent_id', null)
+      }
+      // A failed pause still sends: the line may tell the customer to go to
+      // the emergency room.
+      if (text && (pauseErr || (paused && !paused.assigned_agent_id))) {
+        await engineSendText({
+          accountId,
+          userId: configOwnerUserId,
+          conversationId,
+          contactId,
+          text,
+          aiGenerated: true,
+        })
       }
       return
     }

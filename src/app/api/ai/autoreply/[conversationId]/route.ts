@@ -14,11 +14,12 @@ type Params = { params: Promise<{ conversationId: string }> }
  * "Take over" / "Resume AI" banner.
  *
  * Body: { paused: boolean, assign_to_me?: boolean }
- *   - paused: true  → pause the bot here (a human is taking over). When
+ *   - paused: true  → pause the bot here and mark the thread pending (a
+ *                     human is taking over). When
  *                     `assign_to_me` is set, also assign the thread to the
  *                     caller (the usual "Take over" flow). Assignment
  *                     fires the `on_conversation_assigned` trigger.
- *   - paused: false → hand the thread back to the bot: clear the pause,
+ *   - paused: false → hand the thread back to the bot: reopen it, clear the pause,
  *                     reset the per-conversation reply count so it gets
  *                     fresh slots, and clear the handoff note. If the
  *                     caller currently owns the thread, unassign it too so
@@ -65,7 +66,10 @@ export async function POST(request: Request, { params }: Params) {
       return NextResponse.json({ error: t('common.conversationNotFound') }, { status: 404 })
     }
 
-    const update: Record<string, unknown> = { ai_autoreply_disabled: paused }
+    const update: Record<string, unknown> = {
+      ai_autoreply_disabled: paused,
+      status: paused ? 'pending' : 'open',
+    }
 
     if (paused) {
       if (assignToMe) update.assigned_agent_id = userId

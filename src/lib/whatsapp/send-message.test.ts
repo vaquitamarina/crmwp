@@ -182,13 +182,21 @@ vi.mock('@/lib/whatsapp/encryption', () => ({
   isLegacyFormat: () => false,
 }));
 
+const adminState = vi.hoisted(() => ({
+  aiOn: false,
+  conversationUpdates: [] as Record<string, unknown>[],
+}));
+
 vi.mock('@/lib/flows/admin-client', () => ({
   supabaseAdmin: () => ({
     from: (table: string) => {
       const b: Record<string, unknown> = {};
       b.select = () => b;
       b.eq = () => b;
-      b.update = () => b;
+      b.update = (row: Record<string, unknown>) => {
+        if (table === 'conversations') adminState.conversationUpdates.push(row);
+        return b;
+      };
       b.single = async () =>
         table === 'whatsapp_config'
           ? {
@@ -196,7 +204,13 @@ vi.mock('@/lib/flows/admin-client', () => ({
               error: null,
             }
           : { data: null, error: null };
-      b.maybeSingle = async () => ({ data: null, error: null });
+      b.maybeSingle = async () => ({
+        data:
+          table === 'ai_configs' && adminState.aiOn
+            ? { account_id: 'acct-1' }
+            : null,
+        error: null,
+      });
       b.then = (resolve: (v: unknown) => unknown) => resolve({ error: null });
       return b;
     },
@@ -538,5 +552,37 @@ describe('sendMessageToConversation — statuses that beat the insert', () => {
       'acct-1',
       'wamid.text'
     );
+  });
+});
+
+describe('sendMessageToConversation — a teammate replying stops the AI', () => {
+  async function send(params: Partial<SendMessageParams>, aiOn = true) {
+    adminState.aiOn = aiOn;
+    adminState.conversationUpdates = [];
+    await sendMessageToConversation(sendPathDb([TEMPLATE_ROW], {}), 'acct-1', {
+      conversationId: 'cv-1',
+      messageType: 'text',
+      contentText: 'Hola',
+      senderId: 'user-1',
+      ...params,
+    });
+    return adminState.conversationUpdates;
+  }
+
+  it('pauses the AI and marks the thread pending', async () => {
+    expect(await send({})).toEqual([
+      { ai_autoreply_disabled: true, status: 'pending' },
+    ]);
+  });
+
+  it('leaves the thread alone when the AI is off for the account', async () => {
+    expect(await send({}, false)).toEqual([]);
+  });
+
+  it('leaves the thread alone for API sends and templates', async () => {
+    expect(await send({ senderId: undefined })).toEqual([]);
+    expect(
+      await send({ messageType: 'template', templateName: 'order_update' })
+    ).toEqual([]);
   });
 });

@@ -56,12 +56,21 @@ export interface ProviderResult {
   usage: AiUsage | null
 }
 
+/** An appointment the customer asked for; the business still confirms it. */
+export interface AppointmentRequest {
+  name: string
+  treatment: string
+  time: string
+}
+
 /** Outcome of a generation call. */
 export interface GenerateResult {
   /** The reply text, with any handoff sentinel stripped. */
   text: string
   /** True when the model asked to hand off to a human (auto-reply mode). */
   handoff: boolean
+  /** Set when the model reported a complete appointment request. */
+  appointment?: AppointmentRequest
   /** Provider token usage for this call, or null when unavailable. */
   usage: AiUsage | null
 }

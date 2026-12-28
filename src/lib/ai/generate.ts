@@ -2,6 +2,7 @@ import {
   AiError,
   type AiConfig,
   type AiUsage,
+  type AppointmentRequest,
   type ChatMessage,
   type GenerateResult,
 } from './types'
@@ -72,6 +73,26 @@ export function parseGeneration(
   usage: AiUsage | null = null,
 ): GenerateResult {
   const handoff = raw.includes(HANDOFF_SENTINEL)
-  const text = raw.split(HANDOFF_SENTINEL).join('').trim()
-  return { text, handoff, usage }
+  const appointment = parseAppointment(raw)
+  const text = raw
+    .split(HANDOFF_SENTINEL)
+    .join('')
+    .replace(APPOINTMENT_MARKERS, '')
+    .trim()
+  return { text, handoff, appointment, usage }
+}
+
+/** `[[CITA: name | treatment | time]]`, taught by the account's own prompt. */
+const APPOINTMENT_MARKERS = /\[\[CITA\b[^\]]*\]\]/gi
+const MAX_APPOINTMENT_FIELD = 80
+
+function parseAppointment(raw: string): AppointmentRequest | undefined {
+  const marker = raw.match(APPOINTMENT_MARKERS)?.at(-1)
+  if (!marker) return undefined
+  const [name, treatment, time] = marker
+    .slice('[[CITA'.length, -2)
+    .replace(/^\s*:/, '')
+    .split('|')
+    .map((field) => field.trim().slice(0, MAX_APPOINTMENT_FIELD))
+  return name && treatment && time ? { name, treatment, time } : undefined
 }

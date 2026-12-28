@@ -551,5 +551,44 @@ export async function sendMessageToConversation(
     );
   }
 
+  // A teammate typing in the thread has taken it over, so the AI stops too.
+  // Templates don't count: they often start a chat the AI should answer.
+  if (senderId && messageType !== 'template') {
+    await pauseAiAutoReply(accountId, conversationId);
+  }
+
   return { messageId: messageRecord.id, whatsappMessageId: waMessageId };
+}
+
+/** Best-effort: the message is already with the customer. */
+async function pauseAiAutoReply(
+  accountId: string,
+  conversationId: string
+): Promise<void> {
+  try {
+    const admin = supabaseAdmin();
+    // Without this check, chats answered while the AI is off would stay
+    // paused after the account turns it on.
+    const { data: config } = await admin
+      .from('ai_configs')
+      .select('account_id')
+      .eq('account_id', accountId)
+      .eq('is_active', true)
+      .eq('auto_reply_enabled', true)
+      .maybeSingle();
+    if (!config) return;
+
+    const { error } = await admin
+      .from('conversations')
+      .update({ ai_autoreply_disabled: true, status: 'pending' })
+      .eq('id', conversationId)
+      .eq('account_id', accountId)
+      .eq('ai_autoreply_disabled', false);
+    if (error) console.error('[ai] pause-on-agent-send failed:', error.message);
+  } catch (err) {
+    console.error(
+      '[ai] pause-on-agent-send threw:',
+      err instanceof Error ? err.message : err
+    );
+  }
 }

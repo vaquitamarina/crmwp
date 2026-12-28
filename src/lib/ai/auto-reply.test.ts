@@ -10,7 +10,10 @@ const h = vi.hoisted(() => ({
   engineSendText: vi.fn(),
   loadAccountMetaCredentials: vi.fn(),
   sendTypingIndicator: vi.fn(),
+  recordAppointmentRequest: vi.fn(),
   state: {
+    pausedRow: null as { assigned_agent_id: string | null } | null,
+    pauseError: null as { message: string } | null,
     conv: null as Record<string, unknown> | null,
     autoResponders: [] as { id: string }[],
     claim: true as boolean,
@@ -24,6 +27,7 @@ const h = vi.hoisted(() => ({
 vi.mock('./config', () => ({ loadAiConfig: h.loadAiConfig }))
 vi.mock('./context', () => ({ buildConversationContext: h.buildConversationContext }))
 vi.mock('./knowledge', () => ({ retrieveKnowledge: h.retrieveKnowledge }))
+vi.mock('./appointment', () => ({ recordAppointmentRequest: h.recordAppointmentRequest }))
 vi.mock('./generate', () => ({ generateReply: h.generateReply }))
 vi.mock('@/lib/flows/meta-send', () => ({
   engineSendText: h.engineSendText,
@@ -69,12 +73,17 @@ vi.mock('./admin-client', () => ({
           const record = { payload, isNull: [] as string[] }
           h.state.updates.push(record)
           const result = Promise.resolve({ error: null })
-          const filter = Object.assign(result, {
-            is: (column: string) => {
-              record.isNull.push(column)
-              return result
-            },
-          })
+          const filter: unknown =
+            Object.assign(result, {
+              is: (column: string) => {
+                record.isNull.push(column)
+                return result
+              },
+              eq: () => filter,
+              select: () => filter,
+              maybeSingle: () =>
+                Promise.resolve({ data: h.state.pausedRow, error: h.state.pauseError }),
+            })
           return { eq: () => filter }
         },
       }
@@ -119,6 +128,8 @@ beforeEach(() => {
     ai_reply_count: 0,
   }
   h.state.autoResponders = []
+  h.state.pausedRow = { assigned_agent_id: null }
+  h.state.pauseError = null
   h.state.claim = true
   h.state.updatePayload = null
   h.state.updates = []
@@ -326,6 +337,40 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(h.state.updatePayload).not.toHaveProperty('assigned_agent_id')
   })
 
+  it('marks the thread pending and sends the closing line without using a slot', async () => {
+    h.generateReply.mockResolvedValue({ text: 'Llame al 106.', handoff: true })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.state.updatePayload).toMatchObject({
+      ai_autoreply_disabled: true,
+      status: 'pending',
+    })
+    expect(h.state.rpcCalls).toHaveLength(0)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'Llame al 106.', aiGenerated: true }),
+    )
+  })
+
+  it.each([
+    ['another run already handed off', null],
+    ['a person took the thread meanwhile', { assigned_agent_id: 'agent-9' }],
+  ])('keeps the closing line to itself when %s', async (_name, row) => {
+    h.state.pausedRow = row
+    h.generateReply.mockResolvedValue({ text: 'Le paso el chat.', handoff: true })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+  })
+
+  it('still sends the closing line when the pause fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    h.state.pausedRow = null
+    h.state.pauseError = { message: 'db down' }
+    h.generateReply.mockResolvedValue({ text: 'Llame al 106.', handoff: true })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+    error.mockRestore()
+  })
+
   it('routes to the configured handoff agent on handoff', async () => {
     h.loadAiConfig.mockResolvedValue(aiConfig({ handoffAgentId: 'agent-7' }))
     h.generateReply.mockResolvedValue({ text: '', handoff: true })
@@ -346,5 +391,26 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(pause?.isNull).toEqual([])
     expect(assign?.payload).toEqual({ assigned_agent_id: 'agent-7' })
     expect(assign?.isNull).toEqual(['assigned_agent_id'])
+  })
+})
+
+describe('dispatchInboundToAiReply — appointment requests', () => {
+  it('records the request and still replies', async () => {
+    const appointment = { name: 'Ana', treatment: 'limpieza', time: 'martes 10:00' }
+    h.generateReply.mockResolvedValue({ text: 'Listo.', handoff: false, appointment })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.recordAppointmentRequest).toHaveBeenCalledWith(expect.anything(), {
+      accountId: 'acct-1',
+      userId: 'user-1',
+      contactId: 'contact-1',
+      conversationId: 'conv-1',
+      appointment,
+    })
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
+  it('records nothing without a request', async () => {
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.recordAppointmentRequest).not.toHaveBeenCalled()
   })
 })

@@ -1,0 +1,16 @@
+{
+  "nombre": "Clínica Dental Demo Tacna",
+  "horario": "lunes a viernes de 9:00 a 19:00, sábados de 9:00 a 13:00, domingos cerrado",
+  "direccion": "dirección de ejemplo, centro de Tacna",
+  "pagos": "efectivo, Yape y tarjeta",
+  "servicios": [
+    { "nombre": "Evaluación", "precio": "S/ 30" },
+    { "nombre": "Limpieza", "precio": "S/ 80" },
+    { "nombre": "Resina", "precio": "desde S/ 90" },
+    { "nombre": "Blanqueamiento", "precio": "S/ 350" },
+    { "nombre": "Endodoncia", "precio": "desde S/ 300" },
+    { "nombre": "Corona", "precio": "desde S/ 500" },
+    { "nombre": "Implante", "precio": "desde S/ 2,800" }
+  ],
+  "saludo": "¡Hola! Soy el asistente virtual de NeoSolutions. Esta es una demo con una clínica ficticia. Escríbeme como si fueras un paciente, por ejemplo: ¿cuánto cuesta una limpieza? Si quieres verlo con los datos de tu clínica, escribe QUIERO INFO."
+}

@@ -66,6 +66,22 @@ describe('parseGeneration', () => {
     })
   })
 
+  it('extracts an appointment request and hides the marker', () => {
+    expect(
+      parseGeneration('Listo, Ana.\n[[CITA: Ana Pérez | limpieza | martes 10:00]]'),
+    ).toMatchObject({
+      text: 'Listo, Ana.',
+      handoff: false,
+      appointment: { name: 'Ana Pérez', treatment: 'limpieza', time: 'martes 10:00' },
+    })
+  })
+
+  it('hides an incomplete appointment marker without recording it', () => {
+    const result = parseGeneration('¿Qué día prefiere? [[CITA: Ana | limpieza | ]]')
+    expect(result.text).toBe('¿Qué día prefiere?')
+    expect(result.appointment).toBeUndefined()
+  })
+
   it('passes usage straight through', () => {
     const usage = { promptTokens: 10, completionTokens: 5, totalTokens: 15 }
     expect(parseGeneration('Hi', usage)).toEqual({

@@ -24,6 +24,23 @@ export const AI_PROVIDER_DEFAULT_MODEL: Record<AiProvider, string> = {
  */
 export const HANDOFF_SENTINEL = '[[HANDOFF]]'
 
+/** An account gets appointment requests in its CRM by having this tag and
+ *  this pipeline, plus a prompt that teaches the `[[CITA: …]]` marker. */
+export const APPOINTMENT_TAG = 'Solicitud de cita'
+export const APPOINTMENT_PIPELINE = 'Citas'
+
+// shortcut: one time zone for every account, add an account setting when one works outside Peru.
+const BUSINESS_TIME_ZONE = 'America/Lima'
+
+function businessClock(now: Date): string {
+  return new Intl.DateTimeFormat('es-PE', {
+    timeZone: BUSINESS_TIME_ZONE,
+    dateStyle: 'full',
+    timeStyle: 'short',
+    hourCycle: 'h23',
+  }).format(now)
+}
+
 /** Cap on generated reply length — keeps WhatsApp replies short and
  *  bounds token spend on the caller's own key. */
 export const MAX_OUTPUT_TOKENS = 1024
@@ -56,8 +73,9 @@ export function buildSystemPrompt(args: {
   mode: 'draft' | 'auto_reply'
   /** Knowledge-base excerpts retrieved for the current question. */
   knowledge?: string[]
+  now?: Date
 }): string {
-  const { userPrompt, mode, knowledge } = args
+  const { userPrompt, mode, knowledge, now = new Date() } = args
   const parts: string[] = [
     'You are a customer-messaging assistant for a business that uses a WhatsApp CRM. ' +
       'You are shown the recent WhatsApp conversation between the business (assistant) and a customer (user). ' +
@@ -70,7 +88,8 @@ export function buildSystemPrompt(args: {
 
   if (mode === 'auto_reply') {
     parts.push(
-      `You are replying automatically with no human in the loop. If you cannot confidently and safely help — the customer explicitly asks for a human, is upset or complaining, or the request needs information you do not have — reply with exactly ${HANDOFF_SENTINEL} and nothing else. A human agent will then take over. Prefer handing off over guessing.`,
+      `You are replying automatically with no human in the loop. If you cannot confidently and safely help — the customer explicitly asks for a human, is upset or complaining, or the request needs information you do not have — write one short message telling the customer that a person will continue the chat, and end it with ${HANDOFF_SENTINEL}. A human agent will then take over and you stop replying. Prefer handing off over guessing, unless the business instructions below say how to handle that case.`,
+      `Current date and time at the business (${BUSINESS_TIME_ZONE}, 24-hour clock): ${businessClock(now)}.`,
     )
   }
 
@@ -81,7 +100,7 @@ export function buildSystemPrompt(args: {
   if (knowledge && knowledge.length > 0) {
     const fallback =
       mode === 'auto_reply'
-        ? `if they don't cover the question, do not guess — reply with exactly ${HANDOFF_SENTINEL} so a human can help`
+        ? `if they don't cover the question, do not guess — hand off with ${HANDOFF_SENTINEL} as described above`
         : "if they don't cover the question, don't guess — say you'll check and follow up"
     parts.push(
       'Knowledge base — excerpts from the business\'s own documentation, retrieved for this question. ' +

@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest'
+import { HANDOFF_SENTINEL, buildSystemPrompt } from './defaults'
+
+describe('buildSystemPrompt', () => {
+  // 04:00 UTC on Tuesday is still Monday night in Lima.
+  const now = new Date('2026-12-29T04:00:00Z')
+
+  it('gives the auto-reply bot the Lima clock and the handoff marker', () => {
+    const prompt = buildSystemPrompt({ userPrompt: null, mode: 'auto_reply', now })
+    expect(prompt).toMatch(/lunes, 28 de diciembre de 2026.*23:00/)
+    expect(prompt).toContain(HANDOFF_SENTINEL)
+  })
+
+  it('leaves both out of drafts', () => {
+    const prompt = buildSystemPrompt({ userPrompt: null, mode: 'draft', now })
+    expect(prompt).not.toContain('America/Lima')
+    expect(prompt).not.toContain(HANDOFF_SENTINEL)
+  })
+})

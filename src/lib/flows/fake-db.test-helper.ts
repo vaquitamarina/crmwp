@@ -20,6 +20,7 @@ export function createFakeDb(tables: FakeTables, failingTables: ReadonlySet<stri
     let patch: Row = {};
     let inserted: Row[] = [];
     let limit: number | null = null;
+    let offset = 0;
     let headCount = false;
 
     const execute = () => {
@@ -39,7 +40,7 @@ export function createFakeDb(tables: FakeTables, failingTables: ReadonlySet<stri
         tables[table] = rows.filter((r) => !matched.includes(r));
         return { data: null, error: null, count: null };
       }
-      const limited = limit === null ? matched : matched.slice(0, limit);
+      const limited = limit === null ? matched : matched.slice(offset, offset + limit);
       return {
         data: headCount ? null : limited.map((r) => structuredClone(r)),
         error: null,
@@ -71,6 +72,11 @@ export function createFakeDb(tables: FakeTables, failingTables: ReadonlySet<stri
       order: () => builder,
       limit: (n: number) => {
         limit = n;
+        return builder;
+      },
+      range: (from: number, to: number) => {
+        offset = from;
+        limit = to - from + 1;
         return builder;
       },
       update: (values: Row) => {
