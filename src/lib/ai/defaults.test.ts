@@ -8,6 +8,7 @@ describe('buildSystemPrompt', () => {
   it('gives the auto-reply bot the Lima clock and the handoff marker', () => {
     const prompt = buildSystemPrompt({ userPrompt: null, mode: 'auto_reply', now })
     expect(prompt).toMatch(/lunes, 28 de diciembre de 2026.*23:00/)
+    expect(prompt).toMatch(/starting tomorrow: martes, 29 de diciembre; miércoles, 30/)
     expect(prompt).toContain(HANDOFF_SENTINEL)
   })
 

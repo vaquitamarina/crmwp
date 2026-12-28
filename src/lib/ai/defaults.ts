@@ -41,6 +41,19 @@ function businessClock(now: Date): string {
   }).format(now)
 }
 
+/** Small models get weekdays wrong, so the next week is spelled out. */
+function upcomingDays(now: Date): string {
+  const day = new Intl.DateTimeFormat('es-PE', {
+    timeZone: BUSINESS_TIME_ZONE,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+  return Array.from({ length: 7 }, (_, i) =>
+    day.format(new Date(now.getTime() + (i + 1) * 86_400_000)),
+  ).join('; ')
+}
+
 /** Cap on generated reply length — keeps WhatsApp replies short and
  *  bounds token spend on the caller's own key. */
 export const MAX_OUTPUT_TOKENS = 1024
@@ -89,7 +102,7 @@ export function buildSystemPrompt(args: {
   if (mode === 'auto_reply') {
     parts.push(
       `You are replying automatically with no human in the loop. If you cannot confidently and safely help — the customer explicitly asks for a human, is upset or complaining, or the request needs information you do not have — write one short message telling the customer that a person will continue the chat, and end it with ${HANDOFF_SENTINEL}. A human agent will then take over and you stop replying. Prefer handing off over guessing, unless the business instructions below say how to handle that case.`,
-      `Current date and time at the business (${BUSINESS_TIME_ZONE}, 24-hour clock): ${businessClock(now)}.`,
+      `Current date and time at the business (${BUSINESS_TIME_ZONE}, 24-hour clock): ${businessClock(now)}. The next seven days, starting tomorrow: ${upcomingDays(now)}.`,
     )
   }
 

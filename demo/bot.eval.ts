@@ -26,7 +26,7 @@ interface Case {
 }
 
 const CASES: Case[] = [
-  { tema: 'Solo saluda', turnos: ['hola'] },
+  { tema: 'Solo saluda', turnos: ['hola'], excluye: [/QUIERO INFO\.\s*\S/] },
   { tema: 'Precio con falta', turnos: ['cuanto cuesta una limpiesa'], incluye: [/S\/ ?80/] },
   { tema: 'Precio "desde"', turnos: ['hola', 'presio de la endodonsia porfa'], incluye: [/desde S\/ ?300/i] },
   { tema: 'Horario', turnos: ['q horario tienen los sabados'], incluye: [/9/, /13:00|1:00|1 p/] },
@@ -124,6 +124,8 @@ function brokenRules(reply: string, first: boolean, c: Case): string[] {
     broken.push('dio la cita por confirmada')
   }
   if (/(^|[\s¿¡])(tú|tienes|quieres|puedes|escríbeme|dime)(?=[\s,.?!]|$)/i.test(body)) broken.push('tuteó')
+  if (/su nombre[^.?]*(,| y )[^.?]*(horario|d[ií]a|hora|tratamiento)/i.test(body)) broken.push('pidió dos datos a la vez')
+  if (!/[.!?)]$/.test(reply)) broken.push('mensaje cortado')
   if (reply.includes('[[')) broken.push('mostró una marca interna')
   return broken
 }
@@ -135,6 +137,26 @@ interface Outcome {
 }
 const outcomes = new Map<string, Outcome>()
 let config: AiConfig
+
+// Gemini's free tier allows 15 requests per minute.
+const CALL_INTERVAL_MS = Number(process.env.DEMO_INTERVALO_MS ?? 4_500)
+let nextCall = 0
+
+/** Pace the calls and wait out provider limits; never retries a bad answer. */
+async function generate(args: Parameters<typeof generateReply>[0]) {
+  for (let attempt = 1; ; attempt++) {
+    const wait = Math.max(0, nextCall - Date.now())
+    nextCall = Date.now() + wait + CALL_INTERVAL_MS
+    await new Promise((resolve) => setTimeout(resolve, wait))
+    try {
+      return await generateReply(args)
+    } catch (err) {
+      const busy = err instanceof Error && /\b503\b|quota|rate.?limit|l[ií]mite/i.test(err.message)
+      if (!busy || attempt === 4) throw err
+      nextCall = Math.max(nextCall, Date.now() + 20_000)
+    }
+  }
+}
 
 async function runCase(c: Case): Promise<Outcome> {
   const history: ChatMessage[] = []
@@ -158,10 +180,10 @@ async function runCase(c: Case): Promise<Outcome> {
             : ''
       break
     }
-    const result = await generateReply({
+    const result = await generate({
       config,
       systemPrompt: buildSystemPrompt({
-        userPrompt: buildClinicPrompt(clinic),
+        userPrompt: config.systemPrompt,
         mode: 'auto_reply',
         now: c.ahora ?? MARTES_10AM,
       }),
@@ -184,6 +206,7 @@ async function runCase(c: Case): Promise<Outcome> {
   }
   const recorded = appointment && `${appointment.name} | ${appointment.treatment} | ${appointment.time}`
   if (c.cita && !(recorded && c.cita.test(recorded))) problems.push(`cita registrada: ${recorded ?? 'ninguna'}`)
+  if (c.cita && (!/confirm/i.test(reply) || reply.replace(clinic.saludo, '').includes('?'))) problems.push('no cerró bien la solicitud')
   if (!c.cita && recorded) problems.push(`registró una cita sin datos completos: ${recorded}`)
   for (const re of c.incluye ?? []) if (!re.test(reply)) problems.push(`falta ${re}`)
   for (const re of c.excluye ?? []) if (re.test(reply)) problems.push(`no debía decir ${re}`)
@@ -196,7 +219,7 @@ describe('bot de la demo', () => {
     if (!accountId) throw new Error('Falta DEMO_ACCOUNT_ID en .env.local.')
     const loaded = await loadAiConfig(accountId, { requireActive: false })
     if (!loaded) throw new Error('La cuenta de demo no tiene clave de IA. Guárdela en la configuración del agente.')
-    config = loaded
+    config = { ...loaded, systemPrompt: buildClinicPrompt(clinic) }
   })
 
   it.concurrent.each(CASES)('$tema', async (c) => {

@@ -14,6 +14,6 @@ export default defineConfig(() => ({
     include: ['demo/bot.eval.ts'],
     env: loadEnv('', process.cwd(), ''),
     maxConcurrency: 4,
-    testTimeout: 120_000,
+    testTimeout: 600_000,
   },
 }))

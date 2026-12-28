@@ -19,6 +19,12 @@ describe('clinic template', () => {
     }
   })
 
+  it('exposes the greeting in the form the bot reads', () => {
+    const clinic = parseClinic(json)
+    expect(buildClinicPrompt(clinic)).toContain(`\n[[SALUDO: ${clinic.saludo}]]\n`)
+    expect(() => parseClinic(JSON.stringify({ ...clinic, saludo: 'Hola\nBuenas' }))).toThrow('saludo')
+  })
+
   it('names what is missing', () => {
     const clinic = JSON.parse(json)
     expect(() => parseClinic(JSON.stringify({ ...clinic, horario: ' ' }))).toThrow('horario')

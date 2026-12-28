@@ -58,6 +58,9 @@ Please install this update soon.
 - A teammate who replies from the inbox now stops the AI agent in that
   chat, without pressing "Take over". Templates do not stop it.
 - The AI agent knows the current date and time in Lima.
+- A line `[[SALUDO: text]]` in the agent's instructions makes its first
+  reply open with that exact text.
+- Gemini replies are no longer cut off mid-sentence.
 
 ### Fixed
 

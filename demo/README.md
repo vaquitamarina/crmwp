@@ -14,14 +14,15 @@ El bot atiende como una clínica ficticia. Los datos están en `demo/clinica.jso
 7. Cargue los datos: `npm run demo:cargar`
 8. Pruebe el bot: `npm run demo:probar`. La tabla queda en `demo/resultados.md`.
 
-`demo:probar` llama a la IA con la clave de la cuenta de demo, así que consume saldo. No envía mensajes de WhatsApp ni escribe en la base de datos.
+`demo:probar` llama a la IA con la clave de la cuenta de demo, así que consume saldo. No envía mensajes de WhatsApp ni escribe en la base de datos. Tarda unos 3 minutos, porque va al ritmo del plan gratuito de Gemini (15 solicitudes por minuto).
 
 ## Adaptar la demo a una clínica (menos de 10 minutos)
 
 1. Copie la plantilla: `cp demo/clinica.json demo/clinica-prospecto.json`
-2. Cambie nombre, horario, dirección, pagos, servicios y precios. En `saludo`, cambie "una clínica ficticia" por el nombre de la clínica.
+2. Cambie nombre, horario, dirección, pagos, servicios y precios. En `saludo`, cambie "una clínica ficticia" por el nombre de la clínica. El saludo va en una sola línea y sin corchetes.
 3. Cárguela: `npm run demo:cargar -- demo/clinica-prospecto.json`
-4. Escriba al bot y pregunte un precio para confirmar.
+4. Reinicie la demo si ya había escrito desde ese celular: el saludo solo sale en un chat nuevo.
+5. Escriba al bot y pregunte un precio para confirmar.
 
 Los archivos `demo/clinica-*.json` no se suben a GitHub, porque el repositorio es público. Para volver a la clínica ficticia: `npm run demo:cargar`
 
@@ -48,5 +49,7 @@ Muestra cuántos contactos borrará y pide escribir el nombre de la cuenta. Borr
 
 - El bot no contesta notas de voz, fotos sin texto ni stickers. Si el primer mensaje es una nota de voz, tampoco envía el saludo.
 - Si la IA falla o se queda sin saldo, el bot no contesta. Las emergencias con frases claras y QUIERO INFO sí funcionan, porque no usan la IA.
+- Con el plan gratuito de Gemini, el bot deja sin respuesta los mensajes que pasen de 15 por minuto entre todos los chats. Active la facturación antes de poner anuncios.
+- Si el CRM corre en su computadora con ngrok, el bot solo contesta mientras esté encendida y con internet.
 - Después de 20 respuestas en un chat, el bot se detiene hasta que alguien pulse **Tomar el control** y luego **Reanudar IA**.
 - Si alguien vuelve a escribir QUIERO INFO mientras una persona atiende el chat, el bot repite las dos preguntas.

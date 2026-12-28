@@ -215,6 +215,42 @@ describe('generateReply — Anthropic', () => {
   })
 })
 
+describe('generateReply — greeting', () => {
+  const reply = async (
+    answer: string,
+    messages: { role: 'user' | 'assistant'; content: string }[] = [
+      { role: 'user', content: '¿cuánto cuesta?' },
+    ],
+    systemPrompt: string | null = 'Reglas\n[[SALUDO: ¡Hola! Soy el bot.]]\nMás reglas',
+  ) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(okResponse({ choices: [{ message: { content: answer } }] })),
+    )
+    return (await generateReply({ config: config({ systemPrompt }), systemPrompt: 's', messages })).text
+  }
+
+  it('opens the first reply with the exact greeting, written by the model or not', async () => {
+    expect(await reply('Cuesta S/ 80.')).toBe('¡Hola! Soy el bot.\n\nCuesta S/ 80.')
+    expect(await reply('[[SALUDO]]\nCuesta S/ 80.')).toBe('¡Hola! Soy el bot.\n\nCuesta S/ 80.')
+    expect(await reply('[[SALUDO]]')).toBe('¡Hola! Soy el bot.')
+  })
+
+  it('leaves it out of later replies and handoffs', async () => {
+    const later = [
+      { role: 'user' as const, content: 'hola' },
+      { role: 'assistant' as const, content: '¡Hola! Soy el bot.' },
+      { role: 'user' as const, content: 'precio' },
+    ]
+    expect(await reply('[[SALUDO]] Cuesta S/ 80.', later)).toBe('Cuesta S/ 80.')
+    expect(await reply('Llame al 106. [[HANDOFF]]')).toBe('Llame al 106.')
+  })
+
+  it('changes nothing for accounts without a greeting', async () => {
+    expect(await reply('Cuesta S/ 80.', undefined, null)).toBe('Cuesta S/ 80.')
+  })
+})
+
 describe('generateReply — Gemini', () => {
   const args = {
     config: config({ provider: 'gemini', model: 'gemini-test', apiKey: 'AQ.test' }),
@@ -236,7 +272,7 @@ describe('generateReply — Gemini', () => {
     expect(opts.headers.Authorization).toBe('Bearer AQ.test')
     expect(JSON.parse(opts.body)).toMatchObject({
       model: 'gemini-test',
-      max_tokens: 1024,
+      max_tokens: 4096,
       reasoning_effort: 'low',
     })
   })

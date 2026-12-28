@@ -58,7 +58,8 @@ export async function generateReply(args: GenerateArgs): Promise<GenerateResult>
       })
   }
 
-  return parseGeneration(result.text, result.usage)
+  const parsed = parseGeneration(result.text, result.usage)
+  return { ...parsed, text: applyGreeting(parsed, config.systemPrompt, messages) }
 }
 
 /**
@@ -80,6 +81,24 @@ export function parseGeneration(
     .replace(APPOINTMENT_MARKERS, '')
     .trim()
   return { text, handoff, appointment, usage }
+}
+
+/**
+ * An account can fix its opening line by putting `[[SALUDO: text]]` on its
+ * own line in its prompt. The bot's first reply then starts with that exact
+ * text, because models forget or reword it. Handoffs skip it: they may be
+ * emergencies.
+ */
+function applyGreeting(
+  { text, handoff }: GenerateResult,
+  systemPrompt: string | null,
+  messages: ChatMessage[],
+): string {
+  const greeting = systemPrompt?.match(/^\[\[SALUDO:\s*(.+?)\s*\]\]$/m)?.[1]
+  if (!greeting) return text
+  const body = text.replace(/\[\[SALUDO\b[^\]]*\]\]/gi, '').trim()
+  if (handoff || messages.some((m) => m.role === 'assistant')) return body
+  return body ? `${greeting}\n\n${body}` : greeting
 }
 
 /** `[[CITA: name | treatment | time]]`, taught by the account's own prompt. */
