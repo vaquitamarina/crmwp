@@ -11,7 +11,19 @@ import { getT } from '@/lib/i18n/translate'
 
 const t = getT('LibErrors')
 
-const OPENAI_URL = 'https://api.openai.com/v1/chat/completions'
+/** A hosted service that speaks the Chat Completions format. */
+export interface ChatCompletionsTarget {
+  name: string
+  url: string
+  /** Body fields that differ between services. */
+  params: Record<string, unknown>
+}
+
+const OPENAI: ChatCompletionsTarget = {
+  name: 'OpenAI',
+  url: 'https://api.openai.com/v1/chat/completions',
+  params: { max_completion_tokens: MAX_OUTPUT_TOKENS },
+}
 
 interface OpenAiResponse {
   choices?: { message?: { content?: string } }[]
@@ -27,12 +39,15 @@ interface OpenAiResponse {
  * Returns the raw assistant text + token usage (handoff parsing happens
  * in `generateReply`).
  */
-export async function generateOpenAi(args: ProviderArgs): Promise<ProviderResult> {
+export async function generateOpenAi(
+  args: ProviderArgs,
+  target: ChatCompletionsTarget = OPENAI,
+): Promise<ProviderResult> {
   const { apiKey, model, systemPrompt, messages, timeoutMs } = args
 
   let res: Response
   try {
-    res = await fetch(OPENAI_URL, {
+    res = await fetch(target.url, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -44,7 +59,7 @@ export async function generateOpenAi(args: ProviderArgs): Promise<ProviderResult
           { role: 'system', content: systemPrompt },
           ...mergeConsecutive(messages),
         ],
-        max_completion_tokens: MAX_OUTPUT_TOKENS,
+        ...target.params,
       }),
       signal: AbortSignal.timeout(timeoutMs),
     })
@@ -53,13 +68,13 @@ export async function generateOpenAi(args: ProviderArgs): Promise<ProviderResult
   }
 
   if (!res.ok) {
-    throw await providerHttpError('OpenAI', res)
+    throw await providerHttpError(target.name, res)
   }
 
   const data = (await res.json().catch(() => null)) as OpenAiResponse | null
   const text = data?.choices?.[0]?.message?.content
   if (!text || typeof text !== 'string' || !text.trim()) {
-    throw new AiError(t('ai.emptyResponse', { provider: 'OpenAI' }), {
+    throw new AiError(t('ai.emptyResponse', { provider: target.name }), {
       code: 'empty_response',
     })
   }

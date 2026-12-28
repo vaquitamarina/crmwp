@@ -4,7 +4,7 @@ import { getT } from '@/lib/i18n/translate'
 const t = getT('LibErrors')
 
 // ============================================================
-// Bits shared by the OpenAI + Anthropic adapters.
+// Bits shared by the provider adapters.
 // ============================================================
 
 export interface ProviderArgs {
@@ -64,7 +64,11 @@ export async function providerHttpError(
 ): Promise<AiError> {
   let detail = ''
   try {
-    const body = (await res.json()) as { error?: { message?: string } | string }
+    const json = await res.json()
+    // Gemini wraps its error body in an array.
+    const body = (Array.isArray(json) ? json[0] : json) as {
+      error?: { message?: string } | string
+    }
     detail =
       typeof body?.error === 'string'
         ? body.error

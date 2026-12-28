@@ -39,6 +39,12 @@ Please install this update soon.
   versions read. Give that access back in the database before you start
   an older version.
 
+### Added
+
+- **Google Gemini as an AI provider.** Pick it under Settings → AI
+  Assistant and paste a key from Google AI Studio. **Migration
+  required:** apply `supabase/migrations/075_ai_gemini.sql` after 074.
+
 ### Fixed
 
 - Stored tokens and keys can no longer be read or written from the

@@ -199,6 +199,42 @@ describe('generateReply — Anthropic', () => {
   })
 })
 
+describe('generateReply — Gemini', () => {
+  const args = {
+    config: config({ provider: 'gemini', model: 'gemini-test', apiKey: 'AQ.test' }),
+    systemPrompt: 'sys',
+    messages: [{ role: 'user' as const, content: 'Hola' }],
+  }
+
+  it('calls the Gemini endpoint with a token cap and low thinking', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      okResponse({ choices: [{ message: { content: '¡Hola!' } }] }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    expect((await generateReply(args)).text).toBe('¡Hola!')
+    const [url, opts] = fetchMock.mock.calls[0]
+    expect(url).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    )
+    expect(opts.headers.Authorization).toBe('Bearer AQ.test')
+    expect(JSON.parse(opts.body)).toMatchObject({
+      model: 'gemini-test',
+      max_tokens: 1024,
+      reasoning_effort: 'low',
+    })
+  })
+
+  it("surfaces Gemini's message from its array-wrapped error body", async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        errResponse(400, [{ error: { code: 400, message: 'Invalid Auth key.' } }]),
+      ),
+    )
+    await expect(generateReply(args)).rejects.toThrow(/Gemini.*Invalid Auth key\./)
+  })
+})
 
 describe('generateReply — OpenAI-compatible', () => {
   it('uses the configured endpoint and max_tokens', async () => {
