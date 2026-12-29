@@ -14,6 +14,11 @@ describe("formatCurrency", () => {
     expect(out).not.toContain(".00");
   });
 
+  it("writes the Peruvian sol the way it is written in Peru", () => {
+    expect(formatCurrency(1280, "PEN").replace(/\s/g, " ")).toBe("S/ 1,280");
+    expect(formatCurrencyShort(3_400, "PEN")).toBe("S/ 3.4k");
+  });
+
   it("defaults to USD when no currency is given", () => {
     expect(formatCurrency(10)).toBe(formatCurrency(10, DEFAULT_CURRENCY));
   });

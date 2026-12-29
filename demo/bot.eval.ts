@@ -19,6 +19,7 @@ interface Case {
   ahora?: Date
   pasaChat?: boolean
   cita?: RegExp
+  precio?: number
   incluye?: RegExp[]
   excluye?: RegExp[]
   flujo?: string
@@ -36,11 +37,13 @@ const CASES: Case[] = [
     tema: 'Cita completa',
     turnos: ['hola soy Ana Torres quiero una limpieza el jueves a las 10 am'],
     cita: /ana torres.*limpieza.*(jueves|31).*10/i,
+    precio: 80,
   },
   {
     tema: 'Cita con datos incompletos',
     turnos: ['hola', 'kiero sacar cita', 'limpieza', 'Luis Quispe', 'mañana a las 4 de la tarde'],
     cita: /luis quispe.*limpieza.*(mi[ée]rcoles|30).*(16|4)/i,
+    precio: 80,
   },
   {
     tema: 'Mensaje a las 11 p. m.',
@@ -185,6 +188,7 @@ async function runCase(c: Case): Promise<Outcome> {
       systemPrompt: buildSystemPrompt({
         userPrompt: config.systemPrompt,
         mode: 'auto_reply',
+        appointments: true,
         now: c.ahora ?? MARTES_10AM,
       }),
       messages: history,
@@ -207,6 +211,7 @@ async function runCase(c: Case): Promise<Outcome> {
   const recorded = appointment && `${appointment.name} | ${appointment.treatment} | ${appointment.time}`
   if (c.cita && !(recorded && c.cita.test(recorded))) problems.push(`cita registrada: ${recorded ?? 'ninguna'}`)
   if (c.cita && (!/confirm/i.test(reply) || reply.replace(clinic.saludo, '').includes('?'))) problems.push('no cerró bien la solicitud')
+  if (appointment?.price !== c.precio) problems.push(`precio registrado: ${appointment?.price ?? 'ninguno'}; esperado: ${c.precio ?? 'ninguno'}`)
   if (!c.cita && recorded) problems.push(`registró una cita sin datos completos: ${recorded}`)
   for (const re of c.incluye ?? []) if (!re.test(reply)) problems.push(`falta ${re}`)
   for (const re of c.excluye ?? []) if (re.test(reply)) problems.push(`no debía decir ${re}`)

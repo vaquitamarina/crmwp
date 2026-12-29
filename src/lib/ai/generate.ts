@@ -101,17 +101,30 @@ function applyGreeting(
   return body ? `${greeting}\n\n${body}` : greeting
 }
 
-/** `[[CITA: name | treatment | time]]`, taught by the account's own prompt. */
+/** `[[CITA: name | treatment | time | price]]`; prompts may leave the price out. */
 const APPOINTMENT_MARKERS = /\[\[CITA\b[^\]]*\]\]/gi
 const MAX_APPOINTMENT_FIELD = 80
 
 function parseAppointment(raw: string): AppointmentRequest | undefined {
   const marker = raw.match(APPOINTMENT_MARKERS)?.at(-1)
   if (!marker) return undefined
-  const [name, treatment, time] = marker
+  const [name, treatment, time, price] = marker
     .slice('[[CITA'.length, -2)
     .replace(/^\s*:/, '')
     .split('|')
     .map((field) => field.trim().slice(0, MAX_APPOINTMENT_FIELD))
-  return name && treatment && time ? { name, treatment, time } : undefined
+  return name && treatment && time
+    ? { name, treatment, time, price: parsePrice(price) }
+    : undefined
+}
+
+/** First amount in the text: "S/ 80", "desde 1,200.50", "80.000" (thousands). */
+function parsePrice(text = ''): number | undefined {
+  const amount = text
+    .match(/\d[\d.,]*/)?.[0]
+    .replace(/[.,](?=\d{3}(?!\d))/g, '')
+    .replace(',', '.')
+  const price = parseFloat(amount ?? '')
+  // `deals.value` is NUMERIC(12,2): a larger number would lose the whole card.
+  return price > 0 && price < 1e10 ? price : undefined
 }

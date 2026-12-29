@@ -12,7 +12,7 @@ const ARGS = {
   userId: 'user-1',
   contactId: 'contact-1',
   conversationId: 'conv-1',
-  appointment: { name: 'Ana', treatment: 'limpieza', time: 'martes 10:00' },
+  appointment: { name: 'Ana', treatment: 'limpieza', time: 'martes 10:00', price: 80 as number | undefined },
 }
 
 let tables: FakeTables
@@ -52,6 +52,7 @@ describe('recordAppointmentRequest', () => {
       stage_id: 'stage-1',
       conversation_id: 'conv-1',
       currency: 'PEN',
+      value: 80,
       title: 'Ana · limpieza · martes 10:00',
     })
   })
@@ -65,6 +66,22 @@ describe('recordAppointmentRequest', () => {
       stage_id: 'stage-2',
       title: 'Ana · limpieza · jueves 16:00',
     })
+  })
+
+  it('files the request at 0 when no price is listed, and fills it in later', async () => {
+    await record({ ...ARGS, appointment: { ...ARGS.appointment, price: undefined } })
+    expect(tables.deals[0].value).toBe(0)
+    await record()
+    expect(tables.deals[0].value).toBe(80)
+  })
+
+  it('keeps a price staff changed, unless the customer picks another service', async () => {
+    await record()
+    tables.deals[0].value = 65
+    await record({ ...ARGS, appointment: { ...ARGS.appointment, time: 'jueves 16:00' } })
+    expect(tables.deals[0].value).toBe(65)
+    await record({ ...ARGS, appointment: { ...ARGS.appointment, treatment: 'corona', price: 500 } })
+    expect(tables.deals[0].value).toBe(500)
   })
 
   it('prepares a new account once and files its first request', async () => {

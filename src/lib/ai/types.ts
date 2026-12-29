@@ -63,6 +63,8 @@ export interface AppointmentRequest {
   name: string
   treatment: string
   time: string
+  /** The service's listed price; absent when the business lists none. */
+  price?: number
 }
 
 /** Outcome of a generation call. */

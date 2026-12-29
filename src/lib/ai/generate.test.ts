@@ -77,6 +77,19 @@ describe('parseGeneration', () => {
     })
   })
 
+  it.each([
+    ['80', 80],
+    ['desde S/ 1,200.50', 1200.5],
+    ['80.000', 80000],
+    ['', undefined],
+    ['a consultar', undefined],
+    ['99999999999', undefined],
+  ])('reads the service price %j as %s', (field, price) => {
+    const { text, appointment } = parseGeneration(`Listo. [[CITA: Ana | curación | martes 10:00 | ${field}]]`)
+    expect(text).toBe('Listo.')
+    expect(appointment).toEqual({ name: 'Ana', treatment: 'curación', time: 'martes 10:00', price })
+  })
+
   it('hides an incomplete appointment marker without recording it', () => {
     const result = parseGeneration('¿Qué día prefiere? [[CITA: Ana | limpieza | ]]')
     expect(result.text).toBe('¿Qué día prefiere?')

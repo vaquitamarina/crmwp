@@ -35,7 +35,7 @@ export async function recordAppointmentRequest(
 
     const { data: open, error: openErr } = await db
       .from('deals')
-      .select('id')
+      .select('id, title, value')
       .eq('account_id', accountId)
       .eq('pipeline_id', pipelineId)
       .eq('conversation_id', conversationId)
@@ -44,7 +44,14 @@ export async function recordAppointmentRequest(
       .maybeSingle()
     if (openErr) throw openErr
     if (open) {
-      const { error } = await db.from('deals').update(details).eq('id', open.id)
+      // Staff may have agreed another price: replace it only for a new service.
+      const keepValue =
+        appointment.price === undefined ||
+        (Number(open.value) > 0 && open.title.includes(` · ${appointment.treatment} · `))
+      const { error } = await db
+        .from('deals')
+        .update(keepValue ? details : { ...details, value: appointment.price })
+        .eq('id', open.id)
       if (error) throw error
       return true
     }
@@ -62,6 +69,7 @@ export async function recordAppointmentRequest(
     if (!stage) throw new Error('the appointment pipeline has no stages')
     const { error } = await db.from('deals').insert({
       ...details,
+      value: appointment.price ?? 0,
       account_id: accountId,
       user_id: userId,
       pipeline_id: pipelineId,

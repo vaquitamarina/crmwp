@@ -2513,6 +2513,7 @@
   },
   "Currency": {
     "USD": "Dólar americano",
+    "PEN": "Sol peruano",
     "EUR": "Euro",
     "GBP": "Libra esterlina",
     "INR": "Rupia indiana",

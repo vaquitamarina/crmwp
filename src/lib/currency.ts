@@ -34,6 +34,7 @@ const t = getT("Currency");
  */
 export const CURRENCIES: CurrencyOption[] = [
   { code: "USD", label: t("USD"), symbol: "$" },
+  { code: "PEN", label: t("PEN"), symbol: "S/ " },
   { code: "EUR", label: t("EUR"), symbol: "€" },
   { code: "GBP", label: t("GBP"), symbol: "£" },
   { code: "INR", label: t("INR"), symbol: "₹" },
@@ -75,7 +76,10 @@ export function formatCurrency(
       currency: code,
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
-    }).format(amount);
+    })
+      .format(amount)
+      // Intl only writes "S/" for es-PE; every other locale prints the code.
+      .replace("PEN", "S/");
   } catch {
     // Invalid ISO code — show the raw code + grouped number so the
     // value is still legible instead of throwing.

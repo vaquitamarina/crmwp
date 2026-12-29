@@ -15,9 +15,12 @@ describe('buildSystemPrompt', () => {
   it('teaches appointment requests only when they are on and the prompt has no rules of its own', () => {
     const build = (userPrompt: string | null, appointments: boolean) =>
       buildSystemPrompt({ userPrompt, mode: 'auto_reply', appointments, now })
-    expect(build(null, true)).toContain('[[CITA: name | service | day with date and time]]')
+    expect(build(null, true)).toContain('[[CITA: name | service | day with date and time | price]]')
     expect(build(null, false)).not.toContain('[[CITA')
-    expect(build('Use [[CITA: a | b | c]]', true)).not.toContain('Appointment requests:')
+    const ownRules = build('Use [[CITA: a | b | c]]', true)
+    expect(ownRules).not.toContain('Appointment requests:')
+    expect(ownRules).toContain('needs a fourth field')
+    expect(build('Use [[CITA: a | b | c]]', false)).not.toContain('needs a fourth field')
   })
 
   it('leaves both out of drafts', () => {
