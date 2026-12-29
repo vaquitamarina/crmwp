@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronRight, Loader2 } from '@/components/icons';
+import { useEffect, useState } from 'react';
+import { ChevronRight } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 
 import { createClient } from '@/lib/supabase/client';
@@ -9,12 +9,9 @@ import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { CURRENCIES } from '@/lib/currency';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
-import { SECTION_META, type SettingsSection } from './settings-sections';
-import { SettingsChip, StatusDot } from './settings-chip';
-import { ROLE_META } from './role-meta';
+import type { SettingsSection } from './settings-sections';
 
 interface OverviewCounts {
   members: number | null;
@@ -142,39 +139,33 @@ export function SettingsOverview({
 
   const displayName = profile?.full_name || profile?.email || t('yourAccount');
   const initial = (profile?.full_name || profile?.email || 'U').charAt(0).toUpperCase();
-  const roleMeta = accountRole ? ROLE_META[accountRole] : null;
-  const RoleIcon = roleMeta?.icon;
 
   const currencyLabel =
     CURRENCIES.find((c) => c.code === defaultCurrency)?.label ?? defaultCurrency;
   const themeName = tAppearance(`themes.${theme}.name`);
 
-  // Per-tile loading + subtitle. `null` counts render as a graceful
-  // fallback so a single failed query never blanks a tile.
-  const tiles: {
+  // Per-row loading + status. `null` counts render as a graceful
+  // fallback so a single failed query never blanks a row.
+  const rows: {
     section: SettingsSection;
     loading: boolean;
-    subtitle: ReactNode;
+    status: string;
+    warn?: boolean;
   }[] = [
     {
       section: 'whatsapp',
       loading: whatsappLoading,
-      subtitle: !whatsapp?.configured ? (
-        t('notSetup')
-      ) : whatsapp.connected ? (
-        <>
-          <StatusDot tone="ok" /> {t('connected')}
-        </>
-      ) : (
-        <>
-          <StatusDot tone="muted" /> {t('needsReconnecting')}
-        </>
-      ),
+      warn: !whatsapp?.connected,
+      status: !whatsapp?.configured
+        ? t('notSetup')
+        : whatsapp.connected
+          ? t('connected')
+          : t('needsReconnecting'),
     },
     {
       section: 'members',
       loading: countsLoading,
-      subtitle:
+      status:
         counts?.members == null
           ? t('viewTeamMembers')
           : `${t('membersCount', { count: counts.members })}${
@@ -186,7 +177,7 @@ export function SettingsOverview({
     {
       section: 'templates',
       loading: countsLoading,
-      subtitle:
+      status:
         counts?.templates == null
           ? t('manageTemplates')
           : `${t('templatesCount', { count: counts.templates })}${
@@ -198,12 +189,12 @@ export function SettingsOverview({
     {
       section: 'deals',
       loading: false,
-      subtitle: `${defaultCurrency} — ${currencyLabel}`,
+      status: `${defaultCurrency} — ${currencyLabel}`,
     },
     {
       section: 'fields',
       loading: countsLoading,
-      subtitle:
+      status:
         counts?.tags == null && counts?.customFields == null
           ? t('tagsAndFields')
           : `${t('tagsCount', { count: counts?.tags ?? 0 })} · ${t('fieldsCount', {
@@ -213,14 +204,14 @@ export function SettingsOverview({
     {
       section: 'appearance',
       loading: false,
-      subtitle: t('appearance', { mode: tAppearance(`modes.${mode}`), theme: themeName }),
+      status: t('appearance', { mode: tAppearance(`modes.${mode}`), theme: themeName }),
     },
   ];
 
   return (
     <section className="animate-in fade-in-50 duration-200">
       {/* Identity */}
-      <Card className="flex-row items-center gap-4 px-5 py-5">
+      <div className="flex items-center gap-4">
         <Avatar size="lg" className="size-14">
           {profile?.avatar_url ? (
             <AvatarImage src={profile.avatar_url} alt={displayName} />
@@ -239,51 +230,36 @@ export function SettingsOverview({
             </div>
           ) : null}
         </div>
-        {roleMeta && RoleIcon ? (
-          <SettingsChip variant={roleMeta.variant}>
-            <RoleIcon />
-            {tRoles(accountRole!)}
-          </SettingsChip>
+        {accountRole ? (
+          <span className="text-sm text-muted-foreground">{tRoles(accountRole)}</span>
         ) : null}
-      </Card>
+      </div>
 
-      {/* Status tiles */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {tiles.map(({ section, loading, subtitle }) => {
-          const meta = SECTION_META[section];
-          const Icon = meta.icon;
-          return (
+      {/* Where each part of the account stands */}
+      <ul className="mt-6 divide-y divide-border border-y border-border">
+        {rows.map(({ section, loading, status, warn }) => (
+          <li key={section}>
             <button
-              key={section}
               type="button"
               onClick={() => onSelect(section)}
-              className={cn(
-                'group flex items-start gap-3.5 rounded-xl border border-border bg-card p-4 text-left transition-colors',
-                'hover:border-primary-soft-2 hover:bg-card-2',
-              )}
+              className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 rounded-sm py-4 text-left sm:grid-cols-[14rem_minmax(0,1fr)_auto]"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-                <Icon className="size-4" />
+              <span className="text-base text-foreground underline-offset-4 group-hover:underline">
+                {tSections(section)}
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-foreground">
-                  {tSections(section)}
-                </span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                  {loading ? (
-                    <>
-                      <Loader2 className="size-3 animate-spin" /> {t('loading')}
-                    </>
-                  ) : (
-                    subtitle
-                  )}
-                </span>
+              <span
+                className={cn(
+                  'text-sm first-letter:uppercase max-sm:col-start-1',
+                  warn && !loading ? 'font-medium text-tone-yellow' : 'text-muted-foreground',
+                )}
+              >
+                {loading ? t('loading') : status}
               </span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight className="size-4 text-muted-foreground max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1" />
             </button>
-          );
-        })}
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

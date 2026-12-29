@@ -1,52 +1,19 @@
 import type { AutomationTriggerType } from '@/types'
 
-export interface TriggerMeta {
-  /** Tailwind classes for the Badge pill on the list row. */
-  pillClass: string
-}
-
-/**
- * The user-visible trigger name lives in the message catalogue
- * (`Automations.builder.triggers.<id>.label`); this module only carries
- * the styling so it stays free of React and of locale.
- */
-export const TRIGGER_META: Record<AutomationTriggerType, TriggerMeta> = {
-  new_message_received: {
-    pillClass: 'border-tone-blue-line bg-tone-blue-soft text-tone-blue',
-  },
-  first_inbound_message: {
-    pillClass: 'border-tone-green-line bg-tone-green-soft text-tone-green',
-  },
-  keyword_match: {
-    pillClass: 'border-border bg-muted text-foreground',
-  },
-  new_contact_created: {
-    pillClass: 'border-tone-green-line bg-tone-green-soft text-tone-green',
-  },
-  conversation_assigned: {
-    pillClass: 'border-tone-blue-line bg-tone-blue-soft text-tone-blue',
-  },
-  tag_added: {
-    pillClass: 'border-tone-yellow-line bg-tone-yellow-soft text-tone-yellow',
-  },
-  time_based: {
-    pillClass: 'border-border bg-muted text-muted-foreground',
-  },
-  interactive_reply: {
-    pillClass: 'border-border bg-muted text-foreground',
-  },
+/** Triggers with a name in the message catalogue (`Automations.builder.triggers.<id>.label`). */
+const KNOWN_TRIGGERS: Record<AutomationTriggerType, true> = {
+  new_message_received: true,
+  first_inbound_message: true,
+  keyword_match: true,
+  new_contact_created: true,
+  conversation_assigned: true,
+  tag_added: true,
+  time_based: true,
+  interactive_reply: true,
 }
 
 export function isKnownTrigger(t: string): t is AutomationTriggerType {
-  return Object.prototype.hasOwnProperty.call(TRIGGER_META, t)
-}
-
-export function triggerMeta(t: AutomationTriggerType | string): TriggerMeta {
-  return (
-    TRIGGER_META[t as AutomationTriggerType] ?? {
-      pillClass: 'border-border bg-muted text-muted-foreground',
-    }
-  )
+  return Object.prototype.hasOwnProperty.call(KNOWN_TRIGGERS, t)
 }
 
 export type RelativeTimeKey = 'never' | 'justNow' | 'minutesAgo' | 'hoursAgo' | 'daysAgo'

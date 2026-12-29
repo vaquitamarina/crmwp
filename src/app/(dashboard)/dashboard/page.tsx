@@ -8,10 +8,14 @@ import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { useRealtime } from '@/hooks/use-realtime'
 import { Button } from '@/components/ui/button'
+import { PageTitle } from '@/components/ui/page-title'
+import { Separador } from '@/components/ui/separador'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { loadActivity } from '@/lib/dashboard/queries'
 import type { ActivityItem } from '@/lib/dashboard/types'
 import {
   browserTimeZone,
+  OVERVIEW_RANGES,
   loadOverview,
   needsSetup,
   parseOverviewRange,
@@ -21,9 +25,9 @@ import {
 import { derivePresence } from '@/lib/presence'
 
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
-import { AttentionRow } from '@/components/dashboard/attention-row'
+import { AttentionList } from '@/components/dashboard/attention-list'
 import { CampaignsCard } from '@/components/dashboard/campaigns-card'
-import { KpiRow } from '@/components/dashboard/kpi-row'
+import { KpiList } from '@/components/dashboard/kpi-list'
 import { MessageVolumeCard } from '@/components/dashboard/message-volume-card'
 import { OverviewHeader } from '@/components/dashboard/overview-header'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
@@ -142,36 +146,48 @@ function DashboardPageInner() {
   }
 
   return (
-    <div className="space-y-4">
-      <OverviewHeader
-        data={data}
-        now={now}
-        name={profile?.full_name ?? null}
-        range={range}
-        onRangeChange={handleRangeChange}
-      />
+    <div>
+      <OverviewHeader data={data ?? overview} now={now} name={profile?.full_name ?? null} />
 
       {data && needsSetup(data.setup) ? (
         <SetupChecklist setup={data.setup} />
       ) : (
         <>
-          <AttentionRow data={data} now={now} onlineCount={onlineCount} />
-          <KpiRow data={data} currency={defaultCurrency} />
-
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-            <MessageVolumeCard data={data} />
-            <ReplyQueueCard data={data} now={now} />
+          {/* The queue rests on the meadow, where the landing puts the laptop. */}
+          <div className="sobre-parque">
+            <ReplyQueueCard data={data ?? overview} now={now} />
+            <AttentionList data={data ?? overview} onlineCount={onlineCount} />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          <Separador className="my-10 lg:my-14" />
+
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <PageTitle as="h2" title={t('progress.title')} lead={t(`progress.lead.${range}`)} />
+            <Tabs
+              value={String(range)}
+              onValueChange={(v) => handleRangeChange(Number(v) as OverviewRange)}
+            >
+              <TabsList aria-label={t('header.rangeLabel')}>
+                {OVERVIEW_RANGES.map((r) => (
+                  <TabsTrigger key={r} value={String(r)} className="px-2.5 text-xs">
+                    {t(`header.range.${r}`)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+            <MessageVolumeCard data={data} />
+            <KpiList data={data} currency={defaultCurrency} />
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 xl:grid-cols-2">
             <PipelineCard data={data} currency={defaultCurrency} />
             <TeamCard data={data} now={now} />
-            <div className="lg:col-span-2 2xl:col-span-1">
-              <CampaignsCard data={data} />
-            </div>
+            <CampaignsCard data={data} />
+            <ActivityFeed items={activity} loading={activityLoading} />
           </div>
-
-          <ActivityFeed items={activity} loading={activityLoading} />
         </>
       )}
     </div>

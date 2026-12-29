@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
-import { Bot, RotateCcw, Send, Loader2, UserCircle2, ArrowRight } from '@/components/icons';
+import { RotateCcw, Send, Loader2, UserCircle2, ArrowRight } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -12,6 +12,21 @@ interface Turn {
   content: string;
   /** assistant-only: the agent signalled a human handoff on this turn. */
   handoff?: boolean;
+}
+
+/** The same badge the inbox puts on AI replies. */
+function InsigniaIA({ className }: { className?: string }) {
+  const t = useTranslations('Inbox.bubble');
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center rounded-sm bg-[#1f7a5c] px-1.5 py-0.5 text-[12px] leading-none font-semibold text-white',
+        className,
+      )}
+    >
+      {t('aiBadge')}
+    </span>
+  );
 }
 
 export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
@@ -86,11 +101,8 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
-          <Bot className="h-4 w-4 shrink-0 text-tone-green" />
-          <span className="text-sm font-medium text-foreground">{t('title')}</span>
-          <span className="hidden text-xs text-muted-foreground sm:inline">
-            {t('subtitle')}
-          </span>
+          <InsigniaIA />
+          <span className="text-sm text-muted-foreground">{t('subtitle')}</span>
         </div>
         <Button
           variant="ghost"
@@ -107,9 +119,8 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
       <div ref={scrollRef} className="flex-1 space-y-[9px] overflow-y-auto bg-chat p-[18px]">
         {turns.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center text-center text-sm text-muted-foreground">
-            <Bot className="mb-2 h-8 w-8 text-muted-foreground/60" />
-            <p>{t('emptyTitle')}</p>
-            <p className="mt-1 text-xs">
+            <p className="max-w-[24em] text-lg text-balance text-foreground">{t('emptyTitle')}</p>
+            <p className="mt-1 max-w-[52ch] text-sm">
               {t('emptyDesc')}
             </p>
             {onGoToSetup && (
@@ -134,7 +145,7 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
             )}
           >
             {turn.role === 'assistant' && (
-              <Bot className="mt-1 h-5 w-5 shrink-0 text-tone-green" />
+              <InsigniaIA className="mt-2 self-start" />
             )}
             <div
               className={cn(
@@ -165,8 +176,7 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
 
         {sending && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Bot className="h-5 w-5 text-tone-green" />
-            <Loader2 className="h-4 w-4 animate-spin" /> {t('thinking')}
+            <InsigniaIA /> {t('thinking')}
           </div>
         )}
       </div>

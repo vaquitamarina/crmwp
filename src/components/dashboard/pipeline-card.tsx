@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { AlertTriangle, GitBranch } from '@/components/icons'
+import { AlertTriangle } from '@/components/icons'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -71,7 +71,7 @@ export function PipelineCard({
         {!data ? (
           <Skeleton className="h-44 w-full" />
         ) : openDeals === 0 ? (
-          <EmptyState icon={GitBranch} title={t('empty')} hint={t('emptyHint')} className="flex-1" />
+          <EmptyState title={t('empty')} hint={t('emptyHint')} className="flex-1" />
         ) : (
           <ul className="space-y-2.5">
             {stages.map((s) => (

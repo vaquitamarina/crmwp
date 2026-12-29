@@ -40,13 +40,13 @@ function getPageTitleKey(pathname: string): string {
 }
 
 interface HeaderProps {
-  /** Wired to the shell's drawer state. Used only on mobile — the
-   *  hamburger button is hidden on lg+. */
+  /** Wired to the shell's drawer state. */
   onOpenSidebar?: () => void;
 }
 
 import { useTranslations } from "next-intl";
 
+/** Small screens only: on lg+ the sidebar already names the page and holds the account menu. */
 export function Header({ onOpenSidebar }: HeaderProps) {
   const t = useTranslations("Header");
   const pathname = usePathname();
@@ -59,20 +59,20 @@ export function Header({ onOpenSidebar }: HeaderProps) {
     "U";
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 lg:px-6">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 lg:hidden">
       <div className="flex min-w-0 items-center gap-2">
-        {/* Hamburger — mobile only. 44×44 hit target per Apple HIG. */}
+        {/* Hamburger. 44×44 hit target per Apple HIG. */}
         <button
           type="button"
           onClick={onOpenSidebar}
           aria-label={t("openMenu")}
-          className="-ml-2 flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
+          className="-ml-2 flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="truncate text-sm font-medium tracking-normal text-muted-foreground">
+        <p className="truncate text-sm font-medium text-muted-foreground">
           {t(titleKey as string)}
-        </h1>
+        </p>
       </div>
 
       <div className="flex items-center gap-1 sm:gap-2">

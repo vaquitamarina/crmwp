@@ -75,15 +75,15 @@
   "Dashboard": {
     "activityFeed": {
       "title": "Actividad reciente",
-      "viewAll": "Ver todo →",
+      "viewAll": "Ver todo",
       "noActivity": "Aún no hay actividad",
       "noActivityHint": "La actividad de mensajes, negocios, difusiones y automatizaciones aparecerá aquí.",
       "showingOf": "Mostrando {visible} de {totalLoaded}{plus}",
       "show": "Mostrar",
-      "timeS": "hace {sec}s",
-      "timeM": "hace {min}min",
-      "timeH": "hace {hr}h",
-      "timeD": "hace {day}d",
+      "timeS": "hace {sec} s",
+      "timeM": "hace {min} min",
+      "timeH": "hace {hr} h",
+      "timeD": "hace {day} d",
       "items": {
         "newMessage": "Nuevo mensaje de {who}",
         "newMessages": "{who} envió {count} mensajes",
@@ -153,15 +153,14 @@
         "unavailable": "No se pudo comprobar tu número"
       },
       "attention": {
-        "waiting": "Esperan respuesta",
-        "waitingMeta": "El más antiguo {wait} · {count} por encima del objetivo",
-        "waitingNone": "Todos tienen respuesta",
         "unassigned": "Sin asignar",
         "onlineNow": "{count, plural, =0 {Ningún compañero conectado} =1 {1 compañero conectado} other {# compañeros conectados}}",
         "closing": "Ventanas de respuesta a punto de cerrar",
         "closingMeta": "Las respuestas gratuitas terminan en menos de 2 horas",
         "failed": "Mensajes fallidos",
-        "failedMeta": "Últimas 24 horas · ver por qué"
+        "failedMeta": "Últimas 24 horas · ver por qué",
+        "title": "También pendiente",
+        "clear": "Nada más por atender."
       },
       "failedDialog": {
         "title": "Mensajes fallidos",
@@ -175,30 +174,23 @@
       "kpi": {
         "newConversations": "Conversaciones nuevas",
         "newConversationsInfo": "Conversaciones iniciadas en este periodo.",
-        "medianReply": "Mediana de primera respuesta",
+        "medianReply": "Primera respuesta",
         "medianReplyInfo": "Tiempo habitual desde el primer mensaje sin responder de un cliente hasta la respuesta de un compañero. No cuenta las respuestas de la IA ni de las automatizaciones.",
         "resolved": "Resueltas",
         "resolvedInfo": "Conversaciones cerradas en este periodo.",
         "dealsWon": "Negocios ganados",
         "dealsWonInfo": "Negocios marcados como ganados en este periodo y su valor total.",
-        "readRate": "Tasa de lectura de difusiones",
+        "readRate": "Difusiones leídas",
         "readRateInfo": "Mensajes leídos entre mensajes entregados, para las difusiones enviadas en este periodo.",
         "readOfDelivered": "{read} leídos de {delivered} entregados",
         "noBroadcasts": "No hay difusiones en este periodo",
         "none": "—",
-        "vsPrevious": {
-          "1": "frente a ayer",
-          "7": "frente a los 7 días anteriores",
-          "30": "frente a los 30 días anteriores",
-          "90": "frente a los 90 días anteriores"
-        },
         "noComparison": "Sin cambios",
         "new": "Nuevo",
         "better": "Mejor que antes",
         "worse": "Peor que antes",
         "unchanged": "Sin cambios",
-        "target": "Objetivo {minutes} min",
-        "targetMax": "{minutes} min"
+        "target": "Objetivo {minutes} min"
       },
       "volume": {
         "title": "Volumen de mensajes",
@@ -221,9 +213,9 @@
         "emptyHint": "Los mensajes aparecen aquí cuando los clientes te escriben."
       },
       "queue": {
-        "title": "Cola de respuestas",
+        "title": "Esperan tu respuesta",
         "description": "Primero quien más espera",
-        "openInbox": "Abrir bandeja de entrada",
+        "openInbox": "Abrir bandeja",
         "empty": "Estás al día",
         "emptyHint": "Ningún cliente espera respuesta.",
         "unknownContact": "Contacto desconocido",
@@ -236,7 +228,7 @@
       "pipeline": {
         "title": "Embudo",
         "description": "Negocios abiertos por etapa",
-        "link": "Embudos",
+        "link": "Ver embudos",
         "choosePipeline": "Elige un embudo",
         "deals": "{count, plural, =1 {1 negocio} other {# negocios}}",
         "open": "Abierto",
@@ -251,7 +243,7 @@
       "team": {
         "title": "Equipo",
         "description": "Respuestas en este periodo",
-        "link": "Miembros",
+        "link": "Ver equipo",
         "member": "Miembro",
         "open": "Abiertas",
         "replies": "Respuestas",
@@ -263,12 +255,13 @@
           "online": "Conectado",
           "away": "Ausente",
           "offline": "Desconectado"
-        }
+        },
+        "aiInitials": "IA"
       },
       "campaigns": {
         "title": "Campañas y automatizaciones",
         "description": "En este periodo",
-        "link": "Difusiones",
+        "link": "Ver difusiones",
         "sentAt": "{date} · {count, plural, =1 {1 destinatario} other {# destinatarios}}",
         "delivered": "Entregados",
         "read": "Leídos",
@@ -327,6 +320,15 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "progress": {
+        "title": "Cómo va",
+        "lead": {
+          "1": "Hoy, frente a ayer.",
+          "7": "Frente a los 7 días anteriores.",
+          "30": "Frente a los 30 días anteriores.",
+          "90": "Frente a los 90 días anteriores."
+        }
       }
     }
   },
@@ -823,7 +825,9 @@
         "won": "Ganado"
       },
       "noDealsYet": "Aún no hay negocios en este embudo",
-      "noDealsHint": "Agrega el primero y muévelo de etapa a medida que avance."
+      "noDealsHint": "Agrega el primero y muévelo de etapa a medida que avance.",
+      "title": "Embudos",
+      "description": "Cada venta y en qué va."
     },
     "board": {
       "dropDealHere": "Suelta un negocio aquí",
@@ -1208,9 +1212,9 @@
     "relative": {
       "never": "nunca",
       "justNow": "justo ahora",
-      "minutesAgo": "hace {n}min",
-      "hoursAgo": "hace {n}h",
-      "daysAgo": "hace {n}d"
+      "minutesAgo": "hace {n} min",
+      "hoursAgo": "hace {n} h",
+      "daysAgo": "hace {n} d"
     },
     "builder": {
       "steps": {
@@ -2413,13 +2417,13 @@
   },
   "Agents": {
     "title": "Agentes de IA",
-    "description": "Configúralo con tu propia clave y pruébalo antes de que responda a tus clientes.",
+    "description": "Pruébalo tú antes de que responda a tus clientes.",
     "tabPlayground": "Pruebas",
     "tabSetup": "Configuración",
     "tabUsage": "Uso",
     "playground": {
       "title": "Pruebas",
-      "subtitle": "— prueba respuestas como si fueras un cliente",
+      "subtitle": "Escríbele como si fueras un cliente.",
       "reset": "Reiniciar",
       "emptyTitle": "Envía un mensaje para ver cómo respondería tu agente.",
       "emptyDesc": "Usa tu base de conocimiento y se comporta exactamente como el bot de respuesta automática, incluida la derivación.",

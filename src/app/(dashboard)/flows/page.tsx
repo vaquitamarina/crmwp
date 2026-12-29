@@ -5,15 +5,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
-  Workflow,
   Plus,
-  Trash2,
-  Pencil,
   Loader2,
   MessageSquare,
-  PlayCircle,
-  PauseCircle,
-  Archive,
   HelpCircle,
   UserPlus,
   FileText,
@@ -32,8 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { Vineta } from "@/components/ui/vineta";
 
 /**
  * Flows list page.
@@ -61,12 +54,6 @@ const STATUS_LABELS = (t: ReturnType<typeof useTranslations>): Record<FlowRow["s
   active: t("statusActive"),
   archived: t("statusArchived"),
 });
-
-const STATUS_COLORS: Record<FlowRow["status"], string> = {
-  draft: "border-border bg-muted text-muted-foreground",
-  active: "border-tone-green-line bg-tone-green-soft text-tone-green",
-  archived: "border-border bg-muted/50 text-muted-foreground",
-};
 
 interface TemplateSummary {
   slug: string;
@@ -205,10 +192,7 @@ export default function FlowsPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="mb-1.5 inline-flex items-center rounded-sm border border-tone-yellow-line bg-tone-yellow-soft px-2 py-0.5 text-[12px] font-medium text-tone-yellow">
-            {t("beta")}
-          </span>
-          <PageTitle title={t("title")} lead={t("description")} />
+          <PageTitle title={`${t("title")} (${t("beta").toLowerCase()})`} lead={t("description")} />
         </div>
         <GatedButton
           canAct={canCreate}
@@ -227,9 +211,9 @@ export default function FlowsPage() {
           t={t}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {flows.map((flow) => (
-            <FlowCard
+            <FlowItem
               key={flow.id}
               flow={flow}
               onEdit={() => router.push(`/flows/${flow.id}`)}
@@ -237,7 +221,7 @@ export default function FlowsPage() {
               t={t}
             />
           ))}
-        </div>
+        </ul>
       )}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -330,11 +314,9 @@ function EmptyState({
 }) {
   const tGate = useTranslations("GatedButton");
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card/50 px-6 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
-        <Workflow className="h-6 w-6 text-muted-foreground" />
-      </div>
-      <h2 className="mt-4 text-base font-medium text-foreground">
+    <div className="flex flex-col items-center py-14 text-center">
+      <Vineta planta="brote" />
+      <h2 className="mt-5 text-lg text-foreground">
         {t("emptyTitle")}
       </h2>
       <p className="mt-1 max-w-md text-sm text-muted-foreground">
@@ -353,7 +335,7 @@ function EmptyState({
   );
 }
 
-function FlowCard({
+function FlowItem({
   flow,
   onEdit,
   onDelete,
@@ -364,48 +346,22 @@ function FlowCard({
   onDelete: () => void;
   t: ReturnType<typeof useTranslations>;
 }) {
-  const triggerSummary = describeTrigger(flow, t);
-  const StatusIcon =
-    flow.status === "active"
-      ? PlayCircle
-      : flow.status === "archived"
-        ? Archive
-        : PauseCircle;
+  const trigger = describeTrigger(flow, t);
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-card p-4 transition-colors hover:border-border">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Workflow className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <h3 className="truncate text-sm font-medium text-foreground">
-            {flow.name}
-          </h3>
-        </div>
-        <Badge
-          variant="outline"
-          className={cn(
-            "shrink-0 gap-1 text-[12px]",
-            STATUS_COLORS[flow.status],
-          )}
-        >
-          <StatusIcon className="h-3 w-3" />
-          {STATUS_LABELS(t)[flow.status]}
-        </Badge>
-      </div>
-
-      <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
-        {flow.description || triggerSummary}
-      </p>
-
-      <div className="mt-4 flex items-center gap-3 text-[12px] text-muted-foreground">
-        <span className="inline-flex items-center gap-1">
-          <MessageSquare className="h-3 w-3" />
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
+      <button type="button" onClick={onEdit} className="min-w-0 flex-1 basis-60 rounded-sm text-left">
+        <span className="block truncate text-base text-foreground">{flow.name}</span>
+        <span className="block text-sm text-muted-foreground">{flow.description || trigger}</span>
+        <span className="mt-1 block text-xs text-muted-foreground">
+          <span className={flow.status === "active" ? "font-medium text-tone-green" : undefined}>
+            {STATUS_LABELS(t)[flow.status]}
+          </span>
+          {" · "}
           {t("runCount", { count: flow.execution_count })}
         </span>
-      </div>
-
-      <div className="mt-4 flex items-center justify-end gap-2 border-t border-border pt-3">
+      </button>
+      <div className="flex items-center gap-1 max-sm:-ml-3">
         <Button variant="ghost" size="sm" onClick={onEdit}>
-          <Pencil className="h-3.5 w-3.5" />
           {t("edit")}
         </Button>
         <Button
@@ -414,11 +370,10 @@ function FlowCard({
           onClick={onDelete}
           className="text-tone-red hover:bg-tone-red-soft"
         >
-          <Trash2 className="h-3.5 w-3.5" />
           {t("delete")}
         </Button>
       </div>
-    </div>
+    </li>
   );
 }
 

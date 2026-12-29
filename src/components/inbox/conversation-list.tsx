@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { initialClass } from "@/components/ui/avatar";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
 import { Search, ChevronDown, X, SquarePen } from "@/components/icons";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNowStrict } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
 import { Input } from "@/components/ui/input";
@@ -44,10 +44,10 @@ interface ConversationListProps {
   onNewConversation?: () => void;
 }
 
-const STATUS_COLORS: Record<ConversationStatus, string> = {
-  open: "bg-tone-green",
-  pending: "bg-tone-yellow",
-  closed: "bg-muted-foreground",
+/** Open is the norm, so only the exceptions are labelled. */
+const STATUS_CLASS: Record<Exclude<ConversationStatus, "open">, string> = {
+  pending: "text-tone-yellow",
+  closed: "text-muted-foreground",
 };
 
 
@@ -470,6 +470,7 @@ function ConversationItem({
   t,
 }: ConversationItemProps) {
   const dateLocale = getDateLocale(useLocale());
+  const tThread = useTranslations("Inbox.messageThread");
   const contact = conversation.contact;
   const displayName = contact?.name || contact?.phone || t("unknown");
   const initials = displayName.charAt(0).toUpperCase();
@@ -479,7 +480,7 @@ function ConversationItem({
   }, [onSelect, conversation]);
 
   const timeAgo = conversation.last_message_at
-    ? formatDistanceToNow(new Date(conversation.last_message_at), {
+    ? formatDistanceToNowStrict(new Date(conversation.last_message_at), {
         locale: dateLocale,
         addSuffix: false,
       })
@@ -529,13 +530,11 @@ function ConversationItem({
                 {conversation.unread_count}
               </span>
             )}
-            <span
-              className={cn(
-                "h-2 w-2 rounded-full",
-                STATUS_COLORS[conversation.status]
-              )}
-              title={conversation.status}
-            />
+            {conversation.status !== "open" && (
+              <span className={cn("text-[12px]", STATUS_CLASS[conversation.status])}>
+                {tThread(conversation.status === "pending" ? "statusPending" : "statusClosed")}
+              </span>
+            )}
           </div>
         </div>
       </div>

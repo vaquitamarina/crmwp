@@ -226,9 +226,7 @@ export default function JoinPage() {
     return (
       <Card className="w-full">
         <CardHeader>
-          <div className="mb-2 flex size-10 items-center justify-center rounded-[10px] bg-tone-red-soft">
-            <MailX className="size-5 text-tone-red" />
-          </div>
+          <MailX className="mb-3 size-7 text-tone-red" aria-hidden />
           <CardTitle className="text-2xl"><h1>
             {t(`fail.${failKey}Title`)}
           </h1></CardTitle>
@@ -286,9 +284,7 @@ export default function JoinPage() {
   // ----- Peek OK -----
   const inviteHeader = (
     <CardHeader>
-      <div className="mb-2 flex size-10 items-center justify-center rounded-[10px] bg-tone-green-soft text-tone-green">
-        <UsersRound className="size-5" />
-      </div>
+      <UsersRound className="mb-3 size-7 text-tone-green" aria-hidden />
       <CardTitle className="text-2xl"><h1>
         {t.rich('invitedTo', {
           name: peek.account_name,

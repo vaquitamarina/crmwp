@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { MessageSquare } from '@/components/icons'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { BarChart } from '@/components/tremor/bar-chart'
@@ -89,7 +88,7 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
         {!data ? (
           <Skeleton className="h-[260px] w-full" />
         ) : totalIn + totalOut === 0 ? (
-          <EmptyState icon={MessageSquare} title={t('empty')} hint={t('emptyHint')} className="flex-1" />
+          <EmptyState title={t('empty')} hint={t('emptyHint')} className="flex-1" />
         ) : (
           <>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:flex sm:flex-wrap">

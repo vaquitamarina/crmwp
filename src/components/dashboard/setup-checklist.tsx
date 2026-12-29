@@ -16,7 +16,7 @@ export function SetupChecklist({ setup }: { setup: OverviewSetup }) {
   const nextId = steps.find((s) => !s.done)?.id
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <div className="sobre-parque">
       <Card>
         <CardHeader>
           <CardTitle>{t('title')}</CardTitle>
@@ -64,15 +64,13 @@ export function SetupChecklist({ setup }: { setup: OverviewSetup }) {
           </ol>
         </CardContent>
       </Card>
-      <Card className="justify-center">
-        <CardContent className="py-8 text-center">
-          <p className="text-sm font-medium text-foreground">{t('previewTitle')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{t('previewHint')}</p>
-          <Link href="/inbox" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-4')}>
-            {t('previewAction')}
-          </Link>
-        </CardContent>
-      </Card>
+      <section>
+        <h2 className="text-lg tracking-[-0.014em] text-foreground">{t('previewTitle')}</h2>
+        <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t('previewHint')}</p>
+        <Link href="/inbox" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-4')}>
+          {t('previewAction')}
+        </Link>
+      </section>
     </div>
   )
 }

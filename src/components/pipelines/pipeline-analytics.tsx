@@ -2,21 +2,7 @@
 
 import { useMemo } from "react";
 import type { Deal, PipelineStage } from "@/types";
-import {
-  DollarSign,
-  TrendingUp,
-  Target,
-  BarChart3,
-  Trophy,
-  XCircle,
-  Info,
-} from "@/components/icons";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { LabelHint } from "@/components/ui/label-hint";
 import { useAuth } from "@/hooks/use-auth";
 import { formatCurrency } from "@/lib/currency";
 import { useTranslations } from "next-intl";
@@ -94,92 +80,48 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
   }, [deals, sortedStages]);
 
   return (
-    <TooltipProvider>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-card px-5 py-4 sm:grid-cols-3 xl:grid-cols-6">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border py-4 sm:grid-cols-3 xl:grid-cols-6">
         <Metric
-          icon={<BarChart3 className="h-4 w-4 text-muted-foreground" />}
           label={t("totalDeals")}
           value={String(stats.totalCount)}
           tooltip={t("totalDealsTooltip")}
-          t={t}
         />
         <Metric
-          icon={<DollarSign className="h-4 w-4 text-muted-foreground" />}
           label={t("pipelineValue")}
           value={formatCurrency(stats.totalValue, defaultCurrency)}
           tooltip={t("pipelineValueTooltip")}
-          t={t}
         />
         <Metric
-          icon={<Target className="h-4 w-4 text-muted-foreground" />}
           label={t("avgDealSize")}
           value={formatCurrency(stats.avgValue, defaultCurrency)}
           tooltip={t("avgDealSizeTooltip")}
-          t={t}
         />
         <Metric
-          icon={<TrendingUp className="h-4 w-4 text-muted-foreground" />}
           label={t("weightedValue")}
           value={formatCurrency(stats.weightedValue, defaultCurrency)}
           tooltip={t("weightedValueTooltip")}
-          t={t}
         />
         <Metric
-          icon={<Trophy className="h-4 w-4 text-muted-foreground" />}
           label={t("wonThisMonth")}
           value={String(stats.wonThisMonth)}
           tooltip={t("wonThisMonthTooltip")}
-          t={t}
         />
         <Metric
-          icon={<XCircle className="h-4 w-4 text-tone-red" />}
           label={t("lostThisMonth")}
           value={String(stats.lostThisMonth)}
           tooltip={t("lostThisMonthTooltip")}
-          t={t}
         />
-      </div>
-    </TooltipProvider>
+    </dl>
   );
 }
 
-function Metric({
-  icon,
-  label,
-  value,
-  tooltip,
-  t,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  tooltip: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  t: any;
-}) {
+function Metric({ label, value, tooltip }: { label: string; value: string; tooltip: string }) {
   return (
     <div className="min-w-0">
-      <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
-        {icon}
-        <span>{label}</span>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <button
-                type="button"
-                aria-label={t("howCalculated", { label })}
-                className="toque text-muted-foreground hover:text-foreground"
-              />
-            }
-          >
-            <Info className="h-3 w-3" />
-          </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs text-left">
-            {tooltip}
-          </TooltipContent>
-        </Tooltip>
-      </div>
-      <p className="mt-1 text-[22px] leading-tight tracking-[-0.02em] text-foreground">{value}</p>
+      <dt className="text-xs text-muted-foreground">
+        <LabelHint label={label} hint={tooltip} />
+      </dt>
+      <dd className="mt-1 text-[22px] leading-tight tracking-[-0.02em] text-foreground">{value}</dd>
     </div>
   );
 }

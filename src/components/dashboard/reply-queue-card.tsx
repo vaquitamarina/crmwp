@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { CheckCircle2 } from '@/components/icons'
 import { useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -40,7 +39,7 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
   const names = new Map((data?.replies.team ?? []).map((m) => [m.userId, m.name]))
 
   return (
-    <Card className="h-full">
+    <Card className="shadow-lg">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
@@ -58,7 +57,7 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
             ))}
           </div>
         ) : data.attention.queue.length === 0 ? (
-          <EmptyState icon={CheckCircle2} title={t('empty')} hint={t('emptyHint')} className="mx-2 flex-1" />
+          <EmptyState title={t('empty')} hint={t('emptyHint')} className="mx-2 flex-1" />
         ) : (
           <ul className="space-y-0.5">
             {data.attention.queue.map((q) => {

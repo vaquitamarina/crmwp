@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { Sparkles } from '@/components/icons'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -67,10 +66,10 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                 return (
                   <TableRow key={m.userId}>
                     <TableCell>
-                      <div className="flex min-w-0 items-center gap-2">
-                        <Avatar size="sm">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar>
                           {m.avatarUrl ? <AvatarImage src={m.avatarUrl} alt="" /> : null}
-                          <AvatarFallback className="text-[12px]">{initialsOf(name)}</AvatarFallback>
+                          <AvatarFallback className="text-xs">{initialsOf(name)}</AvatarFallback>
                           <AvatarBadge className={PRESENCE_CLASS[presence]} />
                         </Avatar>
                         <span className="truncate">{name}</span>
@@ -103,11 +102,9 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
               {data.replies.ai.replies > 0 ? (
                 <TableRow>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Avatar size="sm">
-                        <AvatarFallback className="rounded-md bg-[#1f7a5c] text-white">
-                          <Sparkles className="size-3" />
-                        </AvatarFallback>
+                    <div className="flex items-center gap-3">
+                      <Avatar>
+                        <AvatarFallback className="bg-[#1f7a5c] text-xs font-semibold">{t('aiInitials')}</AvatarFallback>
                       </Avatar>
                       {t('ai')}
                     </div>

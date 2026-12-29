@@ -1,10 +1,10 @@
 'use client'
 
-import { PageTitle } from '@/components/ui/page-title';
 import { useRouter } from 'next/navigation'
 import { Briefcase, ChevronDown, Plus, Radio, UserPlus, Zap } from '@/components/icons'
 import { useTranslations } from 'next-intl'
 
+import { PageTitle } from '@/components/ui/page-title'
 import { buttonVariants } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -12,15 +12,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
-  OVERVIEW_RANGES,
   minutesBetween,
   needsSetup,
   type DashboardOverview,
-  type OverviewRange,
 } from '@/lib/dashboard/overview'
-import { Skeleton } from './skeleton'
+import { cn } from '@/lib/utils'
 import { useFormatDuration } from './use-format-duration'
 import { WhatsAppHealthChip } from './whatsapp-health-chip'
 
@@ -38,23 +35,21 @@ function partOfDay(date: Date): 'morning' | 'afternoon' | 'evening' {
   return 'evening'
 }
 
+/** Greeting over the landing's park: daylight until six, sunset after that and in dark mode. */
 export function OverviewHeader({
   data,
   now,
   name,
-  range,
-  onRangeChange,
 }: {
   data: DashboardOverview | null
   now: number
   name: string | null
-  range: OverviewRange
-  onRangeChange: (range: OverviewRange) => void
 }) {
   const t = useTranslations('Dashboard.overview.header')
   const router = useRouter()
   const formatDuration = useFormatDuration()
   const firstName = name?.trim().split(/\s+/)[0] || null
+  const part = partOfDay(new Date(now))
 
   let context: string | null = null
   if (data) {
@@ -69,45 +64,31 @@ export function OverviewHeader({
   }
 
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
+    <header
+      className={cn(
+        'parque -mx-4 -mt-4 px-4 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8',
+        part === 'evening' && 'tarde',
+      )}
+    >
+      <div className="min-h-[3.5rem] xl:min-h-[5.5rem]">
         {data ? (
-          <>
-            <PageTitle
-              as="h2"
-              title={
-                firstName
-                  ? t(`greeting.${partOfDay(new Date(now))}`, { name: firstName })
-                  : t(`greetingNoName.${partOfDay(new Date(now))}`)
-              }
-              lead={context}
-            />
-          </>
-        ) : (
-          <>
-            <Skeleton className="h-6 w-56" />
-            <Skeleton className="mt-2 h-4 w-80" />
-          </>
-        )}
+          <PageTitle
+            title={firstName ? t(`greeting.${part}`, { name: firstName }) : t(`greetingNoName.${part}`)}
+            lead={context}
+            className="max-w-[21em] text-[clamp(1.5rem,1.2rem+1.2vw,2.1rem)] leading-[1.18] xl:text-white xl:[&>span]:text-[#dcecfa]"
+          />
+        ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <WhatsAppHealthChip />
-        <Tabs value={String(range)} onValueChange={(v) => onRangeChange(Number(v) as OverviewRange)}>
-          <TabsList aria-label={t('rangeLabel')}>
-            {OVERVIEW_RANGES.map((r) => (
-              <TabsTrigger key={r} value={String(r)} className="px-2.5 text-xs">
-                {t(`range.${r}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <DropdownMenu>
-          <DropdownMenuTrigger className={buttonVariants({ size: 'sm' })}>
+          <DropdownMenuTrigger
+            className={cn(buttonVariants(), 'xl:bg-white xl:text-[#25282b] xl:hover:bg-[#e6eef6] xl:data-popup-open:bg-[#e6eef6]')}
+          >
             <Plus aria-hidden />
             {t('new')}
             <ChevronDown className="opacity-70" aria-hidden />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuContent align="start" className="w-48">
             {NEW_ITEMS.map(({ key, href, icon: Icon }) => (
               <DropdownMenuItem key={key} onClick={() => router.push(href)}>
                 <Icon aria-hidden />
@@ -116,7 +97,8 @@ export function OverviewHeader({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        <WhatsAppHealthChip />
       </div>
-    </div>
+    </header>
   )
 }

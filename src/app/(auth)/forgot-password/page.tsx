@@ -53,9 +53,7 @@ export default function ForgotPasswordPage() {
     return (
       <Card className="w-full">
         <CardHeader>
-          <div className="mb-2 flex size-10 items-center justify-center rounded-[10px] bg-tone-green-soft text-tone-green">
-            <CheckCircle className="size-5" />
-          </div>
+          <CheckCircle className="mb-3 size-7 text-tone-green" aria-hidden />
           <CardTitle className="text-2xl"><h1>
             {t("checkEmailTitle")}
           </h1></CardTitle>

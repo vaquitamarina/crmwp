@@ -38,12 +38,20 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   )
 }
 
-/** The guide's avatar colours that hold 4.5:1 under white initials. */
-const INITIAL_COLORS = ["bg-[#3f6da8]", "bg-[#8a6a1f]", "bg-[#2f7a62]"]
+/** Hues of the park (denim, mustard, grass, brick, bark, leaf, water); all hold 4.5:1 under white initials. */
+const INITIAL_COLORS = [
+  "bg-[#41639a]",
+  "bg-[#8a6a1f]",
+  "bg-[#2f7a62]",
+  "bg-[#b0532f]",
+  "bg-[#7e5b41]",
+  "bg-[#4b7a35]",
+  "bg-[#2f7391]",
+]
 
 /** Colour and shape for an initial, stable for the same first letter. */
 function initialClass(initial: string) {
-  return cn("rounded-md font-medium text-white", INITIAL_COLORS[(initial.codePointAt(0) ?? 0) % 3])
+  return cn("rounded-md font-medium text-white", INITIAL_COLORS[(initial.codePointAt(0) ?? 0) % INITIAL_COLORS.length])
 }
 
 function AvatarFallback({

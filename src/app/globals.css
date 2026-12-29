@@ -321,6 +321,76 @@ html[data-theme="ink"] {
     var(--l) right center / calc(50% - 50px) 2px no-repeat;
 }
 
+/* The landing's park on the dashboard. --px is one drawn pixel; the drawing is
+   960 wide with the horizon 96px above its frayed edge. Below 1280px the tree
+   and clouds would sit under the greeting, so the park is a strip above it. */
+.parque {
+  --px: 1px;
+  --cielo: url(/arte/cielo.png);
+  --escena: url(/arte/panel-dia.png);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: 184px;
+  padding-bottom: 24px;
+}
+.parque.tarde,
+html[data-mode="dark"] .parque {
+  --cielo: url(/arte/cielo-tarde.png);
+  --escena: url(/arte/panel-tarde.png);
+}
+.parque::before,
+.parque::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  image-rendering: pixelated;
+}
+.parque::before {
+  height: 80px;
+  background: var(--cielo) 0 100% / 100% 328px;
+}
+.parque::after {
+  height: 168px;
+  background: var(--escena) right bottom / calc(960 * var(--px)) calc(418 * var(--px)) no-repeat;
+}
+@media (min-width: 1280px) {
+  .parque {
+    --px: max(2px, round(up, (100vw - 240px) / 960, 1px));
+    --ring: #fff;
+    padding-top: 36px;
+    padding-bottom: calc(146 * var(--px));
+  }
+  .parque::before {
+    inset: 0 0 calc(90 * var(--px));
+    height: auto;
+    background-size: 100% 100%;
+  }
+  .parque::after {
+    inset: 0;
+    height: auto;
+  }
+}
+.sobre-parque {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 24px 40px;
+}
+@media (min-width: 1024px) {
+  .sobre-parque {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@media (min-width: 1280px) {
+  /* First block overlaps the meadow; the second starts on paper, under the tree. */
+  .sobre-parque > :first-child {
+    margin-top: -124px;
+  }
+}
+
 /* Invisible 44px hit area on touch screens for controls drawn smaller. */
 @utility toque {
   @media (pointer: coarse) {

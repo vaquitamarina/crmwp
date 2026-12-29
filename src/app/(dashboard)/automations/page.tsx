@@ -5,17 +5,13 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
-  Zap,
+  ChevronRight,
   Plus,
   MoreVertical,
   Copy,
   Pencil,
   Trash2,
   FileText,
-  MessageCircle,
-  Clock,
-  Users,
-  PhoneCall,
   Loader2,
 } from "@/components/icons"
 
@@ -24,6 +20,7 @@ import { useCan } from "@/hooks/use-can"
 import { useTranslations } from "next-intl"
 import type { Automation } from "@/types"
 import { Button } from "@/components/ui/button"
+import { Vineta } from "@/components/ui/vineta"
 import { GatedButton } from "@/components/ui/gated-button"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -42,8 +39,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { AUTOMATION_TEMPLATES, type TemplateSlug } from "@/lib/automations/templates"
-import { triggerMeta, formatRelative, isKnownTrigger } from "@/lib/automations/trigger-meta"
-import { cn } from "@/lib/utils"
+import { formatRelative, isKnownTrigger } from "@/lib/automations/trigger-meta"
 
 const TEMPLATE_ORDER: TemplateSlug[] = [
   "welcome_message",
@@ -51,13 +47,6 @@ const TEMPLATE_ORDER: TemplateSlug[] = [
   "lead_qualifier",
   "follow_up_reminder",
 ]
-
-const TEMPLATE_ICON: Record<TemplateSlug, typeof Zap> = {
-  welcome_message: MessageCircle,
-  out_of_office: Clock,
-  lead_qualifier: Users,
-  follow_up_reminder: PhoneCall,
-}
 
 export default function AutomationsPage() {
   const router = useRouter()
@@ -179,40 +168,38 @@ export default function AutomationsPage() {
       {showTemplates && (
         <section>
           <h2 className="mb-3 text-sm font-medium text-muted-foreground">{t("templatesTitle")}</h2>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <ul className="grid gap-x-10 border-t border-border md:grid-cols-2">
             {TEMPLATE_ORDER.map((slug) => {
-              const t = AUTOMATION_TEMPLATES[slug]
-              const Icon = TEMPLATE_ICON[slug]
+              const template = AUTOMATION_TEMPLATES[slug]
               return (
-                <button
-                  key={slug}
-                  onClick={() => startFromTemplate(slug)}
-                  className="group flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-input hover:bg-accent"
-                >
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-foreground">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="text-sm font-medium text-foreground">{t.name}</div>
-                  <p className="mt-1 text-xs text-muted-foreground">{t.description}</p>
-                </button>
+                <li key={slug} className="border-b border-border">
+                  <button
+                    onClick={() => startFromTemplate(slug)}
+                    className="group flex w-full items-center gap-4 py-3.5 text-left"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium text-foreground underline-offset-4 group-hover:underline">
+                        {template.name}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">{template.description}</span>
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </li>
               )
             })}
-          </div>
+          </ul>
         </section>
       )}
 
       {automations.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
-            <Zap className="h-6 w-6 text-primary" />
-          </div>
-          <p className="mt-3 text-sm font-medium text-foreground">{t("emptyTitle")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("emptyDesc")}
-          </p>
+        <div className="flex flex-col items-center py-10 text-center">
+          <Vineta planta="brote" />
+          <p className="mt-5 text-lg text-foreground">{t("emptyTitle")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("emptyDesc")}</p>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {automations.map((a) => (
             <AutomationCard
               key={a.id}
@@ -278,56 +265,30 @@ function AutomationCard({
 }) {
   const tTriggers = useTranslations("Automations.builder.triggers")
   const tRelative = useTranslations("Automations.relative")
-  const meta = triggerMeta(automation.trigger_type)
   const triggerLabel = isKnownTrigger(automation.trigger_type)
     ? tTriggers(`${automation.trigger_type}.label`)
     : automation.trigger_type
   return (
-    <li className="rounded-xl border border-border bg-card ">
-      <div className="flex items-center gap-4 p-4">
-        <div
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-muted"
-          aria-hidden
-        >
-          <Zap className="h-5 w-5 text-primary" />
-        </div>
-
+    <li>
+      <div className="flex items-center gap-4 px-5 py-4">
         <button
           type="button"
           onClick={onEdit}
           className="min-w-0 flex-1 text-left"
         >
-          <div className="flex items-center gap-2">
-            <span className="truncate text-sm font-medium text-foreground">
-              {automation.name}
-            </span>
-            {automation.is_active && (
-              <span
-                className="size-2 shrink-0 rounded-full bg-tone-green"
-                aria-label={t("activeIndicator")}
-              />
-            )}
-          </div>
-          {automation.description && (
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{automation.description}</p>
-          )}
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span
-              className={cn(
-                "inline-flex items-center rounded-sm border px-2 py-0.5 text-[12px] font-medium",
-                meta.pillClass,
-              )}
-            >
-              {triggerLabel}
-            </span>
-            <span className="tabular-nums">
-              {automation.execution_count === 1
-                ? t("runs", { count: automation.execution_count })
-                : t("runsPlural", { count: automation.execution_count })}
-            </span>
-            <span aria-hidden>·</span>
-            <span>{t("lastRun", { time: formatRelative(automation.last_executed_at, tRelative) })}</span>
-          </div>
+          <span className="block truncate text-base text-foreground">{automation.name}</span>
+          <span className="block text-sm text-muted-foreground">
+            {automation.description || triggerLabel}
+          </span>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            {automation.description ? `${triggerLabel} · ` : null}
+            {automation.execution_count === 1
+              ? t("runs", { count: automation.execution_count })
+              : t("runsPlural", { count: automation.execution_count })}
+            {automation.last_executed_at
+              ? ` · ${t("lastRun", { time: formatRelative(automation.last_executed_at, tRelative) })}`
+              : null}
+          </span>
         </button>
 
         <div className="flex items-center gap-3">

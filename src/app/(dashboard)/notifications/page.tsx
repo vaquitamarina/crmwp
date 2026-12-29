@@ -7,20 +7,17 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { notificationsAccountFilter } from "@/lib/notifications/unread-count";
 import type { Notification } from "@/types";
-import { Bell, CheckCheck, Loader2, UserPlus } from "@/components/icons";
-import { formatDistanceToNow } from "date-fns";
+import { CheckCheck, Loader2 } from "@/components/icons";
+import { formatDistanceToNowStrict } from "date-fns";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Vineta } from "@/components/ui/vineta";
+import { initialsOf } from "@/components/dashboard/initials";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
 import { notificationText } from "@/lib/notifications/notification-text";
-
-// Icon per notification type. Only one type exists today
-// (conversation_assigned) but this keeps future types a one-line add.
-const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
-  conversation_assigned: UserPlus,
-};
 
 export default function NotificationsPage() {
   const t = useTranslations("Notifications");
@@ -216,24 +213,18 @@ export default function NotificationsPage() {
       </div>
 
       {notifications.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
-            <Bell className="h-6 w-6 text-primary" />
-          </div>
-          <p className="mt-3 text-sm font-medium text-foreground">
-            {t("emptyTitle")}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("emptyDesc")}
-          </p>
+        <div className="flex flex-col items-center py-14 text-center">
+          <Vineta planta="girasol" />
+          <p className="mt-5 text-lg text-foreground">{t("emptyTitle")}</p>
+          <p className="mt-1 max-w-[45ch] text-sm text-muted-foreground">{t("emptyDesc")}</p>
         </div>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {notifications.map((n) => {
-            const Icon = TYPE_ICON[n.type] ?? Bell;
             const isUnread = !n.read_at;
+            const actor = n.actor_user_id ? actorNames[n.actor_user_id] : undefined;
             const copy = notificationText(n, {
-              actor: n.actor_user_id ? actorNames[n.actor_user_id] : undefined,
+              actor,
               contact: n.contact_id ? contactNames[n.contact_id] : undefined,
             }, t);
             return (
@@ -242,52 +233,31 @@ export default function NotificationsPage() {
                   type="button"
                   onClick={() => handleClick(n)}
                   className={cn(
-                    "flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors",
-                    isUnread
-                      ? "border-tone-green-line bg-sidebar-accent hover:border-tone-green"
-                      : "border-border bg-card hover:border-border/70",
+                    "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors focus-visible:-outline-offset-3!",
+                    isUnread ? "bg-sidebar-accent hover:bg-tone-green-soft/60" : "hover:bg-muted/50",
                   )}
                 >
-                  <div
-                    className={cn(
-                      "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg",
-                      isUnread ? "bg-tone-green text-card" : "bg-muted text-muted-foreground",
+                  <Avatar aria-hidden>
+                    <AvatarFallback className="text-xs">{initialsOf(actor)}</AvatarFallback>
+                  </Avatar>
+                  <span className="min-w-0 flex-1">
+                    {/* The sentence says it all for assignments; other types keep their title. */}
+                    {n.type !== "conversation_assigned" && (
+                      <span className="block text-sm font-medium text-foreground">{copy.title}</span>
                     )}
-                    aria-hidden
-                  >
-                    <Icon
-                      className="h-5 w-5"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={cn(
-                          "truncate text-sm text-foreground",
-                          isUnread && "font-medium",
-                        )}
-                      >
-                        {copy.title}
-                      </span>
-                      {isUnread && (
-                        <span
-                          aria-label={t("unread")}
-                          className="h-2 w-2 flex-shrink-0 rounded-full bg-tone-green"
-                        />
-                      )}
-                    </div>
-                    {copy.body && (
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {copy.body}
-                      </p>
-                    )}
-                    <p className="mt-1 text-[12px] text-muted-foreground">
-                      {formatDistanceToNow(new Date(n.created_at), {
+                    <span className={cn("block text-sm", isUnread ? "font-medium text-foreground" : "text-foreground")}>
+                      {copy.body ?? copy.title}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {formatDistanceToNowStrict(new Date(n.created_at), {
                         locale: dateLocale,
                         addSuffix: true,
                       })}
-                    </p>
-                  </div>
+                    </span>
+                  </span>
+                  {isUnread && (
+                    <span className="size-2 shrink-0 rounded-full bg-tone-green" role="img" aria-label={t("unread")} />
+                  )}
                 </button>
               </li>
             );

@@ -75,7 +75,7 @@
   "Dashboard": {
     "activityFeed": {
       "title": "Recent Activity",
-      "viewAll": "View all →",
+      "viewAll": "View all",
       "noActivity": "No activity yet",
       "noActivityHint": "Activity from messages, deals, broadcasts, and automations will appear here.",
       "showingOf": "Showing {visible} of {totalLoaded}{plus}",
@@ -153,15 +153,14 @@
         "unavailable": "Couldn't check your number"
       },
       "attention": {
-        "waiting": "Waiting for a reply",
-        "waitingMeta": "Oldest {wait} · {count} over target",
-        "waitingNone": "Everyone has a reply",
         "unassigned": "Unassigned",
         "onlineNow": "{count, plural, =0 {No teammates online} =1 {1 teammate online} other {# teammates online}}",
         "closing": "Reply windows closing",
         "closingMeta": "Free replies end within 2 hours",
         "failed": "Failed messages",
-        "failedMeta": "Last 24 hours · see why"
+        "failedMeta": "Last 24 hours · see why",
+        "title": "Also pending",
+        "clear": "Nothing else to handle."
       },
       "failedDialog": {
         "title": "Failed messages",
@@ -175,30 +174,23 @@
       "kpi": {
         "newConversations": "New conversations",
         "newConversationsInfo": "Conversations started in this period.",
-        "medianReply": "Median first reply",
+        "medianReply": "First reply",
         "medianReplyInfo": "Typical time from a customer's first unanswered message to a reply from a teammate. AI and automation replies aren't counted.",
         "resolved": "Resolved",
         "resolvedInfo": "Conversations closed in this period.",
         "dealsWon": "Deals won",
         "dealsWonInfo": "Deals moved to won in this period, and their total value.",
-        "readRate": "Broadcast read rate",
+        "readRate": "Broadcasts read",
         "readRateInfo": "Read messages divided by delivered messages, for broadcasts sent in this period.",
         "readOfDelivered": "{read} read of {delivered} delivered",
         "noBroadcasts": "No broadcasts in this period",
         "none": "—",
-        "vsPrevious": {
-          "1": "vs yesterday",
-          "7": "vs previous 7 days",
-          "30": "vs previous 30 days",
-          "90": "vs previous 90 days"
-        },
         "noComparison": "No change",
         "new": "New",
         "better": "Better than before",
         "worse": "Worse than before",
         "unchanged": "Unchanged",
-        "target": "Target {minutes} min",
-        "targetMax": "{minutes} min"
+        "target": "Target {minutes} min"
       },
       "volume": {
         "title": "Message volume",
@@ -221,7 +213,7 @@
         "emptyHint": "Messages show up here as customers write to you."
       },
       "queue": {
-        "title": "Reply queue",
+        "title": "Waiting for your reply",
         "description": "Longest wait first",
         "openInbox": "Open inbox",
         "empty": "You're all caught up",
@@ -236,7 +228,7 @@
       "pipeline": {
         "title": "Pipeline",
         "description": "Open deals by stage",
-        "link": "Pipelines",
+        "link": "View pipelines",
         "choosePipeline": "Choose a pipeline",
         "deals": "{count, plural, =1 {1 deal} other {# deals}}",
         "open": "Open",
@@ -251,7 +243,7 @@
       "team": {
         "title": "Team",
         "description": "Replies in this period",
-        "link": "Members",
+        "link": "View team",
         "member": "Member",
         "open": "Open",
         "replies": "Replies",
@@ -263,12 +255,13 @@
           "online": "Online",
           "away": "Away",
           "offline": "Offline"
-        }
+        },
+        "aiInitials": "AI"
       },
       "campaigns": {
         "title": "Campaigns and automations",
         "description": "In this period",
-        "link": "Broadcasts",
+        "link": "View broadcasts",
         "sentAt": "{date} · {count, plural, =1 {1 recipient} other {# recipients}}",
         "delivered": "Delivered",
         "read": "Read",
@@ -327,6 +320,15 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "progress": {
+        "title": "How it's going",
+        "lead": {
+          "1": "Today, compared with yesterday.",
+          "7": "Compared with the previous 7 days.",
+          "30": "Compared with the previous 30 days.",
+          "90": "Compared with the previous 90 days."
+        }
       }
     }
   },
@@ -823,7 +825,9 @@
         "won": "Won"
       },
       "noDealsYet": "No deals in this pipeline yet",
-      "noDealsHint": "Add the first one and move it along as it progresses."
+      "noDealsHint": "Add the first one and move it along as it progresses.",
+      "title": "Pipelines",
+      "description": "Every sale and where it stands."
     },
     "board": {
       "dropDealHere": "Drop a deal here",
@@ -2413,13 +2417,13 @@
   },
   "Agents": {
     "title": "AI Agents",
-    "description": "Set it up with your own key and try it before it answers your customers.",
+    "description": "Try it yourself before it answers your customers.",
     "tabPlayground": "Playground",
     "tabSetup": "Setup",
     "tabUsage": "Usage",
     "playground": {
       "title": "Playground",
-      "subtitle": "— test replies as if you were a customer",
+      "subtitle": "Write to it as if you were a customer.",
       "reset": "Reset",
       "emptyTitle": "Send a message to see how your agent would reply.",
       "emptyDesc": "It uses your knowledge base and behaves exactly like the auto-reply bot — including handoff.",

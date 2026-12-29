@@ -75,7 +75,7 @@
   "Dashboard": {
     "activityFeed": {
       "title": "최근 활동",
-      "viewAll": "전체 보기 →",
+      "viewAll": "전체 보기",
       "noActivity": "아직 활동이 없습니다",
       "noActivityHint": "메시지, 딜, 브로드캐스트, 자동화 관련 활동이 여기에 표시됩니다.",
       "showingOf": "{totalLoaded}개 중 {visible}개 표시{plus}",
@@ -153,15 +153,14 @@
         "unavailable": "번호 상태를 확인하지 못했습니다"
       },
       "attention": {
-        "waiting": "답장 대기",
-        "waitingMeta": "최장 {wait} · 목표 초과 {count}건",
-        "waitingNone": "모든 고객에게 답장함",
         "unassigned": "미배정",
         "onlineNow": "온라인 팀원 {count}명",
         "closing": "곧 닫히는 응답 창",
         "closingMeta": "2시간 안에 무료 답장 가능 시간이 끝남",
         "failed": "실패한 메시지",
-        "failedMeta": "최근 24시간 · 원인 보기"
+        "failedMeta": "최근 24시간 · 원인 보기",
+        "title": "그 밖에 확인할 일",
+        "clear": "더 확인할 일이 없습니다."
       },
       "failedDialog": {
         "title": "실패한 메시지",
@@ -175,30 +174,23 @@
       "kpi": {
         "newConversations": "새 대화",
         "newConversationsInfo": "이 기간에 시작된 대화입니다.",
-        "medianReply": "첫 답장 중앙값",
+        "medianReply": "첫 답장",
         "medianReplyInfo": "고객의 첫 미답장 메시지부터 팀원의 답장까지 걸린 일반적인 시간입니다. AI와 자동화 답장은 포함하지 않습니다.",
         "resolved": "해결됨",
         "resolvedInfo": "이 기간에 종료된 대화입니다.",
         "dealsWon": "성사된 딜",
         "dealsWonInfo": "이 기간에 성사로 표시된 딜과 총 금액입니다.",
-        "readRate": "브로드캐스트 읽음률",
+        "readRate": "읽은 브로드캐스트",
         "readRateInfo": "이 기간에 보낸 브로드캐스트의 읽은 메시지 수를 전달된 메시지 수로 나눈 값입니다.",
         "readOfDelivered": "전달 {delivered}건 중 {read}건 읽음",
         "noBroadcasts": "이 기간에 보낸 브로드캐스트 없음",
         "none": "—",
-        "vsPrevious": {
-          "1": "어제 대비",
-          "7": "이전 7일 대비",
-          "30": "이전 30일 대비",
-          "90": "이전 90일 대비"
-        },
         "noComparison": "변화 없음",
         "new": "신규",
         "better": "이전보다 좋음",
         "worse": "이전보다 나쁨",
         "unchanged": "변화 없음",
-        "target": "목표 {minutes}분",
-        "targetMax": "{minutes}분"
+        "target": "목표 {minutes}분"
       },
       "volume": {
         "title": "메시지량",
@@ -221,7 +213,7 @@
         "emptyHint": "고객이 메시지를 보내면 여기에 표시됩니다."
       },
       "queue": {
-        "title": "답장 대기열",
+        "title": "답장을 기다리는 고객",
         "description": "오래 기다린 순",
         "openInbox": "인박스 열기",
         "empty": "모두 처리했습니다",
@@ -236,7 +228,7 @@
       "pipeline": {
         "title": "파이프라인",
         "description": "단계별 진행 중인 딜",
-        "link": "파이프라인",
+        "link": "파이프라인 보기",
         "choosePipeline": "파이프라인 선택",
         "deals": "딜 {count}건",
         "open": "진행 중",
@@ -251,7 +243,7 @@
       "team": {
         "title": "팀",
         "description": "이 기간의 답장",
-        "link": "팀원",
+        "link": "팀 보기",
         "member": "팀원",
         "open": "진행 중",
         "replies": "답장",
@@ -263,12 +255,13 @@
           "online": "온라인",
           "away": "자리 비움",
           "offline": "오프라인"
-        }
+        },
+        "aiInitials": "AI"
       },
       "campaigns": {
         "title": "캠페인 및 자동화",
         "description": "이 기간",
-        "link": "브로드캐스트",
+        "link": "브로드캐스트 보기",
         "sentAt": "{date} · 수신자 {count}명",
         "delivered": "전달됨",
         "read": "읽음",
@@ -327,6 +320,15 @@
         "hoursOnly": "{value}시간",
         "days": "{value}일 {remainder}시간",
         "daysOnly": "{value}일"
+      },
+      "progress": {
+        "title": "진행 상황",
+        "lead": {
+          "1": "오늘, 어제와 비교.",
+          "7": "이전 7일과 비교.",
+          "30": "이전 30일과 비교.",
+          "90": "이전 90일과 비교."
+        }
       }
     }
   },
@@ -823,7 +825,9 @@
         "won": "성사"
       },
       "noDealsYet": "이 파이프라인에는 아직 딜이 없습니다",
-      "noDealsHint": "첫 딜을 추가하고 진행에 따라 단계를 옮겨 보세요."
+      "noDealsHint": "첫 딜을 추가하고 진행에 따라 단계를 옮겨 보세요.",
+      "title": "파이프라인",
+      "description": "모든 거래와 진행 단계."
     },
     "board": {
       "dropDealHere": "여기에 딜을 놓으세요",
@@ -2413,13 +2417,13 @@
   },
   "Agents": {
     "title": "AI 에이전트",
-    "description": "직접 발급한 키로 설정하고, 고객에게 응답하기 전에 테스트하세요.",
+    "description": "고객에게 응답하기 전에 직접 테스트해 보세요.",
     "tabPlayground": "플레이그라운드",
     "tabSetup": "설정",
     "tabUsage": "사용량",
     "playground": {
       "title": "플레이그라운드",
-      "subtitle": "— 고객 입장에서 답변을 테스트하세요",
+      "subtitle": "고객이라고 생각하고 메시지를 보내 보세요.",
       "reset": "초기화",
       "emptyTitle": "메시지를 보내 에이전트가 어떻게 답하는지 확인하세요.",
       "emptyDesc": "지식베이스를 사용하며 자동 응답 봇과 똑같이 동작합니다 — 인계까지 포함해서요.",

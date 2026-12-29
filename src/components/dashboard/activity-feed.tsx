@@ -8,7 +8,6 @@ import {
   Briefcase,
   Radio,
   Zap,
-  Inbox,
 } from '@/components/icons'
 import type { ComponentType } from 'react'
 import type { ActivityItem, ActivityKind } from '@/lib/dashboard/types'
@@ -51,7 +50,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
     i === 0 || totalLoaded > PAGE_SIZES[i - 1]
 
   return (
-    <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+    <section className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-md">
       <header className="flex items-center justify-between border-b border-border px-5 py-4">
         <h2 className="text-lg font-normal text-foreground">{t('title')}</h2>
         <Link
@@ -71,7 +70,6 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
       ) : items.length === 0 ? (
         <div className="p-5">
           <EmptyState
-            icon={Inbox}
             title={t('noActivity')}
             hint={t('noActivityHint')}
           />
@@ -79,17 +77,11 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
       ) : (
         <>
           <ul className="divide-y divide-border">
-            {visible.map((it, i) => {
+            {visible.map((it) => {
               const Icon = KIND_ICON[it.kind]
-              // Alternating row background for scanability. bg-muted/40
-              // keeps the stripe visible in both light and dark modes
-              // (bg-card/40 vanishes against a white card surface in light).
-              const stripe = i % 2 === 0 ? 'bg-transparent' : 'bg-muted/40'
               const row = (
                 <div className="flex items-center gap-3 px-5 py-2.5">
-                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
+                  <Icon className="size-4 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                     {it.text}
                   </span>
@@ -99,7 +91,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
                 </div>
               )
               return (
-                <li key={it.id} className={cn(stripe, 'transition-colors hover:bg-muted/40')}>
+                <li key={it.id} className="transition-colors hover:bg-muted/40">
                   {it.href ? (
                     <Link href={it.href} className="block">
                       {row}
@@ -111,7 +103,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
               )
             })}
           </ul>
-          <footer className="flex items-center justify-between border-t border-border px-5 py-3 text-xs">
+          <footer className="mt-auto flex items-center justify-between border-t border-border px-5 py-3 text-xs">
             <span className="text-muted-foreground tabular-nums">
               {t('showingOf', { visible: visible.length, totalLoaded, plus: totalLoaded === 50 ? '+' : '' })}
             </span>

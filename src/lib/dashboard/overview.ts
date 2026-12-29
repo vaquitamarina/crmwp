@@ -242,13 +242,6 @@ export function waitTone(waitedMinutes: number, targetMinutes: number): WaitTone
   return 'normal'
 }
 
-export function seriesValues(
-  series: SeriesPoint[],
-  key: keyof Omit<SeriesPoint, 't'>,
-): number[] {
-  return series.map((p) => p[key])
-}
-
 export function busiestBucket(series: SeriesPoint[]): SeriesPoint | null {
   let best: SeriesPoint | null = null
   for (const p of series) {
