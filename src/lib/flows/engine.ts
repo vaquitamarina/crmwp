@@ -42,6 +42,7 @@ import {
 import { decideFallback, resolveFallbackPolicy } from "./fallback";
 import { addContactTagAndDispatch } from "@/lib/contacts/tag-events";
 import { removeContactTag } from "@/lib/contacts/tag-write";
+import { runAutomationsForTrigger } from "@/lib/automations/engine";
 import { checkRunTimeout, markRunTimedOut, type RunTimeoutCheck } from "./timeout";
 import {
   type CollectInputNodeConfig,
@@ -503,17 +504,37 @@ async function executeHandoff(
     updated_at: new Date().toISOString(),
   };
   if (cfg.assign_to) convUpdate.assigned_agent_id = cfg.assign_to;
+  let newlyAssigned = false;
   if (run.conversation_id) {
-    await db
+    const { data: before } = await db
+      .from("conversations")
+      .select("assigned_agent_id")
+      .eq("id", run.conversation_id)
+      .maybeSingle();
+    const { data: after } = await db
       .from("conversations")
       .update(convUpdate)
-      .eq("id", run.conversation_id);
+      .eq("id", run.conversation_id)
+      .select("assigned_agent_id")
+      .maybeSingle();
+    newlyAssigned =
+      Boolean(cfg.assign_to) &&
+      after?.assigned_agent_id === cfg.assign_to &&
+      before?.assigned_agent_id !== cfg.assign_to;
   }
   await logEvent(db, run.id, "handoff", node.node_key, {
     note: cfg.note ?? null,
     assigned_to: cfg.assign_to ?? null,
   });
   await endRun(db, run.id, "handed_off", "handoff_node");
+  if (newlyAssigned) {
+    await runAutomationsForTrigger({
+      accountId: run.account_id,
+      triggerType: "conversation_assigned",
+      contactId: run.contact_id,
+      context: { conversation_id: run.conversation_id!, agent_id: cfg.assign_to },
+    });
+  }
 }
 
 /**

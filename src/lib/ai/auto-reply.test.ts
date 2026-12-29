@@ -11,11 +11,11 @@ const h = vi.hoisted(() => ({
   loadAccountMetaCredentials: vi.fn(),
   sendTypingIndicator: vi.fn(),
   recordAppointmentRequest: vi.fn(),
+  runAutomationsForTrigger: vi.fn(),
   state: {
     pausedRow: null as { assigned_agent_id: string | null } | null,
     pauseError: null as { message: string } | null,
     conv: null as Record<string, unknown> | null,
-    autoResponders: [] as { id: string }[],
     claim: true as boolean,
     updatePayload: null as Record<string, unknown> | null,
     updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
@@ -28,6 +28,9 @@ vi.mock('./config', () => ({ loadAiConfig: h.loadAiConfig }))
 vi.mock('./context', () => ({ buildConversationContext: h.buildConversationContext }))
 vi.mock('./knowledge', () => ({ retrieveKnowledge: h.retrieveKnowledge }))
 vi.mock('./appointment', () => ({ recordAppointmentRequest: h.recordAppointmentRequest }))
+vi.mock('@/lib/automations/engine', () => ({
+  runAutomationsForTrigger: h.runAutomationsForTrigger,
+}))
 vi.mock('./generate', () => ({ generateReply: h.generateReply }))
 vi.mock('@/lib/flows/meta-send', () => ({
   engineSendText: h.engineSendText,
@@ -39,21 +42,12 @@ vi.mock('@/lib/whatsapp/meta-api', () => ({
 vi.mock('./admin-client', () => ({
   supabaseAdmin: () => ({
     from: (table: string) => {
-      if (table === 'automations') {
-        // .select().eq().eq().in().limit() → active auto-responders
-        const chain = {
-          select: () => chain,
-          eq: () => chain,
-          in: () => chain,
-          limit: () =>
-            Promise.resolve({ data: h.state.autoResponders, error: null }),
-        }
-        return chain
-      }
       if (table === 'messages') {
         const chain = {
           select: () => chain,
           eq: () => chain,
+          neq: () => chain,
+          not: () => chain,
           order: () => chain,
           limit: () =>
             Promise.resolve({ data: h.state.latestInbound, error: null }),
@@ -77,7 +71,7 @@ vi.mock('./admin-client', () => ({
             Object.assign(result, {
               is: (column: string) => {
                 record.isNull.push(column)
-                return result
+                return filter
               },
               eq: () => filter,
               select: () => filter,
@@ -116,6 +110,7 @@ function aiConfig(overrides: Partial<AiConfig> = {}): AiConfig {
     autoReplyEnabled: true,
     autoReplyMaxPerConversation: 3,
     handoffAgentId: null,
+    appointmentsEnabled: true,
     embeddingsApiKey: null,
     ...overrides,
   }
@@ -127,7 +122,6 @@ beforeEach(() => {
     ai_autoreply_disabled: false,
     ai_reply_count: 0,
   }
-  h.state.autoResponders = []
   h.state.pausedRow = { assigned_agent_id: null }
   h.state.pauseError = null
   h.state.claim = true
@@ -145,6 +139,7 @@ beforeEach(() => {
     accessToken: 'tok',
   })
   h.sendTypingIndicator.mockResolvedValue(undefined)
+  h.recordAppointmentRequest.mockResolvedValue(true)
 })
 
 describe('dispatchInboundToAiReply — eligibility gates', () => {
@@ -167,14 +162,6 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(h.retrieveKnowledge).toHaveBeenCalled()
     const systemPrompt = h.generateReply.mock.calls[0][0].systemPrompt as string
     expect(systemPrompt).toContain('Returns accepted within 30 days.')
-  })
-
-  it('stands down when an active message-level automation exists', async () => {
-    h.state.autoResponders = [{ id: 'auto-1' }]
-    await dispatchInboundToAiReply(ARGS)
-    expect(h.generateReply).not.toHaveBeenCalled()
-    expect(h.engineSendText).not.toHaveBeenCalled()
-    expect(h.sendTypingIndicator).not.toHaveBeenCalled()
   })
 
   it('does not send when the atomic slot claim loses the race', async () => {
@@ -240,14 +227,22 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(h.engineSendText).not.toHaveBeenCalled()
   })
 
-  it('skips when the per-conversation cap is reached', async () => {
+  it('hands the thread to a person when the per-conversation cap is reached', async () => {
     h.state.conv = {
       assigned_agent_id: null,
       ai_autoreply_disabled: false,
       ai_reply_count: 3,
     }
+    h.loadAiConfig.mockResolvedValue(aiConfig({ handoffAgentId: 'agent-7' }))
     await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).not.toHaveBeenCalled()
     expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.state.updatePayload).toMatchObject({
+      ai_autoreply_disabled: true,
+      status: 'pending',
+      assigned_agent_id: 'agent-7',
+    })
+    expect(h.state.updatePayload?.ai_handoff_summary).toContain('hi')
   })
 
   it('skips when there is nothing to reply to', async () => {
@@ -381,6 +376,17 @@ describe('dispatchInboundToAiReply — handoff', () => {
     })
   })
 
+  it.each([
+    ['fires conversation_assigned when the handoff assigned the chat', { assigned_agent_id: 'agent-7' }, 1],
+    ['fires nothing when a person already owned the chat', null, 0],
+  ])('%s', async (_name, row, calls) => {
+    h.state.pausedRow = row
+    h.loadAiConfig.mockResolvedValue(aiConfig({ handoffAgentId: 'agent-7' }))
+    h.generateReply.mockResolvedValue({ text: '', handoff: true })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.runAutomationsForTrigger).toHaveBeenCalledTimes(calls)
+  })
+
   it('assigns the handoff agent only while the thread is still unassigned', async () => {
     h.loadAiConfig.mockResolvedValue(aiConfig({ handoffAgentId: 'agent-7' }))
     h.generateReply.mockResolvedValue({ text: '', handoff: true })
@@ -406,6 +412,15 @@ describe('dispatchInboundToAiReply — appointment requests', () => {
       conversationId: 'conv-1',
       appointment,
     })
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
+  it('gets a person to look when the request could not be saved', async () => {
+    const appointment = { name: 'Ana', treatment: 'limpieza', time: 'martes 10:00' }
+    h.generateReply.mockResolvedValue({ text: 'Listo.', handoff: false, appointment })
+    h.recordAppointmentRequest.mockResolvedValue(false)
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true, status: 'pending' })
     expect(h.engineSendText).toHaveBeenCalledTimes(1)
   })
 

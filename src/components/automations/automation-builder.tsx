@@ -158,7 +158,6 @@ const TRIGGER_OPTIONS: { value: AutomationTriggerType }[] = [
   { value: "new_contact_created" },
   { value: "conversation_assigned" },
   { value: "tag_added" },
-  { value: "time_based" },
 ]
 
 function cid(): string {
@@ -855,6 +854,11 @@ function TriggerCard({
                     {t(`triggers.${o.value}.label`)}
                   </option>
                 ))}
+                {type === "time_based" && (
+                  <option value="time_based" disabled>
+                    {t("triggers.time_based.label")}
+                  </option>
+                )}
               </select>
               <p className="mt-1 text-[12px] text-muted-foreground">
                 {t(`triggers.${type}.hint`)}
@@ -880,23 +884,6 @@ function TriggerCard({
                   onChange={(v) => onConfigChange({ ...config, tag_id: v })}
                   t={t}
                 />
-              </div>
-            )}
-            {type === "time_based" && (
-              <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                  {t("schedule")}
-                </label>
-                <Input
-                  placeholder={t("schedulePlaceholder")}
-                  value={(config.schedule as string) ?? ""}
-                  onChange={(e) =>
-                    onConfigChange({ ...config, schedule: e.target.value })
-                  }
-                />
-                <p className="mt-1 text-[12px] text-muted-foreground">
-                  {t("scheduleHint")}
-                </p>
               </div>
             )}
           </div>

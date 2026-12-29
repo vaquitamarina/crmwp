@@ -12,21 +12,42 @@ import type { SupabaseClient } from '@supabase/supabase-js'
  * reply. (Automation dispatch is unaffected either way: it keys on
  * account + trigger + contact, never conversation status.)
  *
+ * Closing a thread also hands it back to the bot: the reply count, the pause
+ * and the handoff note are cleared. A contact has a single conversation for
+ * life, so without this the AI would never answer that customer again. The
+ * assignee is released only where the AI auto-reply is on, because the bot
+ * stays silent on assigned threads; other accounts keep their salesperson.
+ *
  * Lives here rather than inline in the webhook so it can be tested
  * without standing up the whole route, and so any future inbound path
  * gets the same behaviour for free.
  */
 export async function reopenClosedConversation(
   db: SupabaseClient,
-  conversation: { id: string; status?: string | null },
+  conversation: { id: string; account_id: string; status?: string | null },
 ): Promise<boolean> {
   // Nothing to do for open/pending threads, which is the common case —
   // skipping the round trip keeps inbound processing as cheap as it was.
   if (conversation.status !== 'closed') return false
 
+  const { data: ai } = await db
+    .from('ai_configs')
+    .select('account_id')
+    .eq('account_id', conversation.account_id)
+    .eq('is_active', true)
+    .eq('auto_reply_enabled', true)
+    .maybeSingle()
+
   const { error } = await db
     .from('conversations')
-    .update({ status: 'open', updated_at: new Date().toISOString() })
+    .update({
+      status: 'open',
+      updated_at: new Date().toISOString(),
+      ai_autoreply_disabled: false,
+      ai_reply_count: 0,
+      ai_handoff_summary: null,
+      ...(ai ? { assigned_agent_id: null } : {}),
+    })
     .eq('id', conversation.id)
     // Re-checked in SQL, not just in the `if` above: the caller's row was
     // read earlier in the request, so two concurrent inbound deliveries

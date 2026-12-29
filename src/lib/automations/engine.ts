@@ -69,8 +69,12 @@ export interface DispatchInput {
  * Must never throw — callers use fire-and-forget from the webhook.
  * All errors are caught and logged; per-automation failures are
  * recorded into automation_logs with status='failed'.
+ *
+ * Returns true when a run already sent the customer something, so the
+ * webhook knows the AI doesn't need to answer the same message.
  */
-export async function runAutomationsForTrigger(input: DispatchInput): Promise<void> {
+export async function runAutomationsForTrigger(input: DispatchInput): Promise<boolean> {
+  const outbound = { sent: false }
   try {
     const db = supabaseAdmin()
 
@@ -90,11 +94,11 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
         .maybeSingle()
       if (ownErr) {
         console.error('[automations] contact ownership check failed:', ownErr)
-        return
+        return false
       }
       if (!owned) {
         console.warn('[automations] contact not in account, refusing dispatch', input.contactId)
-        return
+        return false
       }
     }
 
@@ -113,14 +117,14 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
         .maybeSingle()
       if (convErr) {
         console.error('[automations] conversation ownership check failed:', convErr)
-        return
+        return false
       }
       if (!conv) {
         console.warn(
           '[automations] conversation not in account, refusing dispatch',
           input.context.conversation_id,
         )
-        return
+        return false
       }
     }
 
@@ -133,14 +137,14 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
 
     if (error) {
       console.error('[automations] fetch failed:', error)
-      return
+      return false
     }
-    if (!automations || automations.length === 0) return
+    if (!automations || automations.length === 0) return false
 
     for (const automation of automations as Automation[]) {
       if (!triggerMatches(automation, input.context)) continue
       try {
-        await executeAutomation(automation, input)
+        await executeAutomation(automation, input, outbound)
       } catch (err) {
         console.error('[automations] execute failed:', automation.id, err)
       }
@@ -148,6 +152,7 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
   } catch (err) {
     console.error('[automations] dispatch failed:', err)
   }
+  return outbound.sent
 }
 
 /**
@@ -418,7 +423,11 @@ export async function requeueStalledExecutions(now: Date = new Date()): Promise<
 // Internal execution
 // ------------------------------------------------------------
 
-async function executeAutomation(automation: Automation, input: DispatchInput) {
+async function executeAutomation(
+  automation: Automation,
+  input: DispatchInput,
+  outbound: { sent: boolean },
+) {
   const db = supabaseAdmin()
 
   const { data: log, error: logErr } = await db
@@ -461,6 +470,7 @@ async function executeAutomation(automation: Automation, input: DispatchInput) {
     startPosition: 0,
     logId: log.id,
     triggerEvent: input.triggerType,
+    outbound,
   })
 
   // Atomic counter update via the SQL function from migration 007.
@@ -485,6 +495,8 @@ interface ExecuteArgs {
   logId: string | null
   triggerEvent: string
   scopeChain?: readonly string[]
+  /** Shared by the whole dispatch; set once a step messages the customer. */
+  outbound?: { sent: boolean }
 }
 
 /**
@@ -589,6 +601,7 @@ async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
       }
 
       const detail = await runStep(step, args)
+      if (args.outbound && CUSTOMER_SEND_STEPS.has(step.step_type)) args.outbound.sent = true
       if (waitsForReply(step)) {
         await parkForReply(step, args)
         results.push({
@@ -692,6 +705,8 @@ async function runResumed(args: ExecuteArgs): Promise<void> {
 }
 
 const UNIQUE_VIOLATION = '23505'
+
+const CUSTOMER_SEND_STEPS = new Set(['send_message', 'send_buttons', 'send_list', 'send_template'])
 
 async function parkForWait(
   step: AutomationStep,
@@ -871,7 +886,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         return `tag ${cfg.tag_id} added; tag_added dispatch skipped at depth ${depth}`
       }
 
-      await runAutomationsForTrigger({
+      const chainedSend = await runAutomationsForTrigger({
         accountId: args.automation.account_id,
         triggerType: 'tag_added',
         contactId: args.contactId,
@@ -884,6 +899,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
           },
         },
       })
+      if (chainedSend && args.outbound) args.outbound.sent = true
       return `tag ${cfg.tag_id} added and tag_added dispatched`
     }
 
@@ -903,24 +919,52 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
     case 'assign_conversation': {
       const cfg = step.step_config as AssignConversationStepConfig
       if (!args.contactId) throw new Error(tErr('needsContact', { step: 'assign_conversation' }))
+      const accountId = args.automation.account_id
+      const { data: conv, error: convErr } = await db
+        .from('conversations')
+        .select('id, assigned_agent_id')
+        .eq('account_id', accountId)
+        .eq('contact_id', args.contactId)
+        .maybeSingle()
+      if (convErr) throw new Error(convErr.message)
+      if (!conv) return 'no conversation to assign'
+      const current = (conv.assigned_agent_id as string | null | undefined) ?? null
+
       let agentId = cfg.agent_id
       if (cfg.mode === 'round_robin') {
-        // Pick any member of the account. The existing implementation
-        // only ever returned the automation's author; preserving that
-        // shape until a real round-robin algorithm replaces it.
-        const { data: profiles } = await db
-          .from('profiles')
-          .select('user_id')
-          .eq('account_id', args.automation.account_id)
-          .limit(1)
-        agentId = profiles?.[0]?.user_id
+        // Whoever already has the chat keeps it, or a trigger that fires on
+        // every message would bounce the customer between agents.
+        if (current) return `already assigned to ${current}`
+        agentId = await leastBusyAgent(accountId)
       }
       if (!agentId) return 'no agent resolved'
-      await db
+      if (agentId === current) return `already assigned to ${agentId}`
+
+      const { data: stored, error: updErr } = await db
         .from('conversations')
         .update({ assigned_agent_id: agentId })
-        .eq('account_id', args.automation.account_id)
-        .eq('contact_id', args.contactId)
+        .eq('id', conv.id)
+        .eq('account_id', accountId)
+        .select('assigned_agent_id')
+        .maybeSingle()
+      if (updErr) throw new Error(updErr.message)
+      // The database clears an assignee who is no longer in the account.
+      if (stored?.assigned_agent_id !== agentId) return 'no agent resolved'
+
+      const depth = getTagChainDepth(args.context)
+      if (depth >= MAX_TAG_CHAIN_DEPTH) return `assigned to ${agentId}`
+      const chainedSend = await runAutomationsForTrigger({
+        accountId,
+        triggerType: 'conversation_assigned',
+        contactId: args.contactId,
+        context: {
+          ...args.context,
+          conversation_id: conv.id,
+          agent_id: agentId,
+          vars: { ...(args.context.vars ?? {}), _tag_chain_depth: depth + 1 },
+        },
+      })
+      if (chainedSend && args.outbound) args.outbound.sent = true
       return `assigned to ${agentId}`
     }
 
@@ -1050,6 +1094,37 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
 // ------------------------------------------------------------
 // Helpers
 // ------------------------------------------------------------
+
+/**
+ * The member who can reply and has the fewest chats still open.
+ *
+ * shortcut: two runs at the same instant can pick the same agent, move the
+ * pick into one SQL function if the split gets visibly uneven.
+ */
+async function leastBusyAgent(accountId: string): Promise<string | undefined> {
+  const db = supabaseAdmin()
+  const { data: members, error } = await db
+    .from('profiles')
+    .select('user_id')
+    .eq('account_id', accountId)
+    .in('account_role', ['owner', 'admin', 'agent'])
+    .order('user_id')
+  if (error) throw new Error(error.message)
+
+  const loads = await Promise.all(
+    ((members ?? []) as { user_id: string }[]).map(async ({ user_id }) => {
+      const { count, error: countErr } = await db
+        .from('conversations')
+        .select('id', { count: 'exact', head: true })
+        .eq('account_id', accountId)
+        .eq('assigned_agent_id', user_id)
+        .neq('status', 'closed')
+      if (countErr) throw new Error(countErr.message)
+      return { user_id, open: count ?? 0 }
+    }),
+  )
+  return loads.sort((a, b) => a.open - b.open)[0]?.user_id
+}
 
 /**
  * Pick the conversation a send-type step should use. Prefer the id the

@@ -79,6 +79,9 @@ vi.mock('@/lib/ai/embeddings', () => ({
   embedTexts: async () => [],
 }))
 
+const ensureAppointmentSetup = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/ai/appointment-setup', () => ({ ensureAppointmentSetup }))
+
 import { POST } from './route'
 import { __resetRateLimitForTests } from '@/lib/rate-limit'
 
@@ -102,6 +105,37 @@ beforeEach(() => {
     base_url: 'https://8.8.8.8/v1',
     api_key: 'enc-key',
   }
+})
+
+describe('POST /api/ai/config appointment requests', () => {
+  const save = (extra: Record<string, unknown>) =>
+    post({ provider: 'openai_compatible', model: 'm', base_url: 'https://8.8.8.8/v1', ...extra })
+
+  beforeEach(() => {
+    ensureAppointmentSetup.mockReset()
+  })
+
+  it('prepares the tag and pipeline when they are turned on', async () => {
+    expect((await save({ appointments_enabled: true })).status).toBe(200)
+    expect(h.updates[0]).toMatchObject({ appointments_enabled: true })
+    expect(ensureAppointmentSetup).toHaveBeenCalledWith(expect.anything(), {
+      accountId: 'acc-1',
+      userId: 'user-1',
+    })
+  })
+
+  it('leaves the setting alone when the request does not mention it', async () => {
+    await save({})
+    expect(h.updates[0]).not.toHaveProperty('appointments_enabled')
+    expect(ensureAppointmentSetup).not.toHaveBeenCalled()
+  })
+
+  it('says so when the pipeline could not be prepared', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    ensureAppointmentSetup.mockRejectedValue(new Error('db down'))
+    expect((await save({ appointments_enabled: true })).status).toBe(500)
+    error.mockRestore()
+  })
 })
 
 describe('POST /api/ai/config stored key reuse', () => {

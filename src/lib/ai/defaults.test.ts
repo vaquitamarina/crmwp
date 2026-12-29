@@ -12,6 +12,14 @@ describe('buildSystemPrompt', () => {
     expect(prompt).toContain(HANDOFF_SENTINEL)
   })
 
+  it('teaches appointment requests only when they are on and the prompt has no rules of its own', () => {
+    const build = (userPrompt: string | null, appointments: boolean) =>
+      buildSystemPrompt({ userPrompt, mode: 'auto_reply', appointments, now })
+    expect(build(null, true)).toContain('[[CITA: name | service | day with date and time]]')
+    expect(build(null, false)).not.toContain('[[CITA')
+    expect(build('Use [[CITA: a | b | c]]', true)).not.toContain('Appointment requests:')
+  })
+
   it('leaves both out of drafts', () => {
     const prompt = buildSystemPrompt({ userPrompt: null, mode: 'draft', now })
     expect(prompt).not.toContain('America/Lima')

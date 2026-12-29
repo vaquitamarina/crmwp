@@ -1259,7 +1259,7 @@
         },
         "time_based": {
           "label": "시간 기반",
-          "hint": "반복 일정에 따라"
+          "hint": "더 이상 사용할 수 없습니다. 다른 트리거를 선택하세요"
         }
       },
       "trigger": "트리거",
@@ -1269,9 +1269,6 @@
       "replyIds": "응답 ID",
       "replyIdsHint": "yes, no, more_info",
       "replyIdsHelp": "정확히 일치시킬 버튼/목록 행 id를 쉼표로 구분해 입력하세요. 버튼 보내기 / 목록 보내기 단계에서 설정한 것과 같은 id를 사용하세요.",
-      "schedule": "일정",
-      "scheduleHint": "Cron 표현식 (예: 0 9 * * 1-5)",
-      "schedulePlaceholder": "Cron 표현식 또는 HH:mm",
       "active": "활성",
       "activeAria": "활성",
       "save": "저장",
@@ -1337,7 +1334,7 @@
         "tagLabel": "태그",
         "modeLabel": "모드",
         "modes": {
-          "round_robin": "순차 배정",
+          "round_robin": "균등 배정 (열린 대화가 가장 적은 상담원)",
           "specific": "특정 상담원"
         },
         "agentLabel": "상담원",
@@ -2239,7 +2236,9 @@
       "autoReply": "수신 메시지 자동 응답",
       "autoReplyDesc": "봇이 새 수신 메시지에 자동으로 응답합니다(플로우가 처리하지 않고 담당 상담원이 없는 경우에만). 도움을 줄 수 없으면 사람에게 인계합니다.",
       "maxAutoReplies": "대화당 최대 자동 응답 횟수",
-      "maxAutoRepliesDesc": "한 대화에서 이 횟수만큼 봇이 응답하면 더 이상 응답하지 않습니다.",
+      "maxAutoRepliesDesc": "이 횟수만큼 응답하면 봇이 일시 중지되고 대화가 상담원에게 넘어갑니다. 대화를 종료하면 고객이 다시 메시지를 보낼 때 봇이 다시 응답합니다.",
+      "appointments": "예약 요청 받기",
+      "appointmentsDesc": "봇이 이름, 서비스, 희망 시간을 묻고 연락처에 태그를 달아 “Citas” 파이프라인에 카드를 만듭니다. 예약 확정은 사람이 합니다. 정보를 받는 데 여러 메시지가 필요하므로 최대 응답 횟수를 8회 이상으로 설정하세요.",
       "handoffTo": "인계 대상",
       "handoffToDesc": "봇이 도움을 줄 수 없거나 응답 한도에 도달하면 일시 중지하고 무슨 일이 있었는지 짧은 메모와 함께 이 대상에게 대화를 넘깁니다.",
       "handoffQueue": "미배정 대기열 (모든 상담원이 처리 가능)",
@@ -2558,7 +2557,7 @@
     },
     "follow_up_reminder": {
       "name": "후속 리마인더",
-      "description": "연락처가 24시간 이내에 답장하지 않으면 리마인더를 보냅니다.",
+      "description": "고객의 마지막 메시지 23시간 후, WhatsApp에서 자유 텍스트를 보낼 수 있을 때 리마인더를 보냅니다.",
       "text": "다시 연락드립니다 — 다른 궁금한 점이 있으신가요? 기꺼이 도와드리겠습니다!"
     }
   },
@@ -2816,7 +2815,7 @@
       "keywordRequired": "키워드가 하나 이상 필요합니다",
       "keywordsEmpty": "키워드는 빈 문자열일 수 없습니다",
       "matchTypeInvalid": "일치 유형은 \"exact\", \"contains\" 또는 \"word\"여야 합니다",
-      "scheduleRequired": "일정은 필수입니다",
+      "timeBasedUnavailable": "시간 기반 트리거는 사용할 수 없습니다",
       "replyIdRequired": "응답 ID가 하나 이상 필요합니다",
       "replyIdsEmpty": "응답 ID는 빈 문자열일 수 없습니다"
     },
@@ -2913,6 +2912,9 @@
     }
   },
   "Api": {
+    "conversations": {
+      "agentIdRequired": "agent_id는 멤버 ID 또는 null이어야 합니다"
+    },
     "common": {
       "notFound": "찾을 수 없습니다",
       "invalidJson": "잘못된 JSON입니다",
@@ -2985,6 +2987,7 @@
       "validateWithProviderFailed": "제공자에서 API 키를 확인할 수 없습니다.",
       "embeddingsKeyError": "임베딩 키: {message}",
       "validateEmbeddingsFailed": "임베딩 키를 확인할 수 없습니다.",
+      "appointmentSetupFailed": "설정은 저장되었지만 예약 파이프라인을 준비하지 못했습니다. 다시 저장하세요.",
       "saveConfigFailed": "AI 설정을 저장하지 못했습니다",
       "deleteConfigFailed": "AI 설정을 삭제하지 못했습니다",
       "conversationIdRequired": "conversation_id는 필수입니다",

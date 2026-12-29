@@ -196,9 +196,8 @@ export function validateTriggerForActivation(
       })
     }
   } else if (triggerType === 'time_based') {
-    if (!nonEmpty(cfg.schedule)) {
-      issues.push({ path: 'trigger.schedule', message: t('scheduleRequired') })
-    }
+    // Old rows only: a schedule names no contact, so nothing ever fired it.
+    issues.push({ path: 'trigger.type', message: t('timeBasedUnavailable') })
   } else if (triggerType === 'tag_added') {
     if (!nonEmpty(cfg.tag_id)) {
       issues.push({ path: 'trigger.tag_id', message: t('tagRequired') })

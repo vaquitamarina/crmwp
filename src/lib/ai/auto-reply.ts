@@ -3,7 +3,7 @@ import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
 import { generateReply, type GenerateArgs } from './generate'
-import { AiError, type GenerateResult } from './types'
+import { AiError, type ChatMessage, type GenerateResult } from './types'
 import { buildSystemPrompt } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
@@ -15,6 +15,7 @@ import {
 } from '@/lib/flows/meta-send'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { runAutomationsForTrigger } from '@/lib/automations/engine'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -34,7 +35,7 @@ interface DispatchArgs {
  * AI auto-reply for a freshly-arrived inbound message.
  *
  * Invoked from the WhatsApp webhook's `after()` block, only when no
- * deterministic flow consumed the message (flows win). Mirrors the flow
+ * deterministic flow consumed the message and no automation answered it. Mirrors the flow
  * runner's contract: it owns its try/catch and NEVER throws — a failing
  * or slow LLM call must not affect the webhook's 200 to Meta.
  *
@@ -42,8 +43,9 @@ interface DispatchArgs {
  *   - AI off / auto-reply disabled for the account
  *   - a human agent is assigned (they own the thread)
  *   - auto-reply was disabled for this conversation (prior handoff)
- *   - the per-conversation reply cap is reached
  *   - there's nothing to reply to
+ *
+ * Reaching the per-conversation reply cap hands the thread to a human.
  *
  * The 24h WhatsApp session window is inherently open here — we're
  * reacting to a customer message that just landed — so no separate
@@ -66,23 +68,6 @@ export async function dispatchInboundToAiReply(
     const config = await loadAiConfig(accountId)
     if (!config || !config.autoReplyEnabled) return
 
-    // Deterministic, user-configured responders win over the LLM — the
-    // caller already excludes messages a Flow consumed. Message-level
-    // automations (`new_message_received` / `keyword_match`) are
-    // dispatched independently for this same inbound and may send their
-    // own reply, so if the account has any active one we stand down to
-    // avoid double-texting the customer. (Relationship triggers like
-    // `first_inbound_message` don't count — they're not per-message
-    // auto-responders.)
-    const { data: autoResponders } = await db
-      .from('automations')
-      .select('id')
-      .eq('account_id', accountId)
-      .eq('is_active', true)
-      .in('trigger_type', ['new_message_received', 'keyword_match'])
-      .limit(1)
-    if (autoResponders && autoResponders.length > 0) return
-
     const { data: conv, error: convErr } = await db
       .from('conversations')
       .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count')
@@ -91,12 +76,24 @@ export async function dispatchInboundToAiReply(
     if (convErr || !conv) return
     if (conv.assigned_agent_id) return // a human owns this thread
     if (conv.ai_autoreply_disabled) return // handed off / turned off here
-    // Cheap early-out; the authoritative cap check is the atomic claim
-    // below (this read can race a concurrent inbound).
-    if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) return
 
     const messages = await buildConversationContext(db, conversationId)
     if (messages.length === 0) return
+
+    const handOffWith = (closingLine: string) =>
+      handOff(db, args, {
+        closingLine,
+        handoffAgentId: config.handoffAgentId,
+        messages,
+        replyCount: conv.ai_reply_count ?? 0,
+      })
+
+    // Cheap early-out; the authoritative cap check is the atomic claim
+    // below (this read can race a concurrent inbound).
+    if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) {
+      await handOffWith('')
+      return
+    }
 
     // Account-wide throttle on the shared BYO key. The per-conversation
     // cap bounds one thread; this bounds a burst across many threads (a
@@ -136,6 +133,7 @@ export async function dispatchInboundToAiReply(
       userPrompt: config.systemPrompt,
       mode: 'auto_reply',
       knowledge,
+      appointments: config.appointmentsEnabled,
     })
 
     const { text, handoff, appointment, usage } = await generateWithRetry({
@@ -158,64 +156,21 @@ export async function dispatchInboundToAiReply(
       usage,
     })
 
-    if (appointment) {
-      await recordAppointmentRequest(db, {
+    // The reply tells the customer their request was noted, so when it could
+    // not be saved a person has to pick the chat up.
+    const appointmentLost =
+      appointment !== undefined &&
+      config.appointmentsEnabled &&
+      !(await recordAppointmentRequest(db, {
         accountId,
         userId: configOwnerUserId,
         contactId,
         conversationId,
         appointment,
-      })
-    }
+      }))
 
-    if (handoff || !text) {
-      // The model can't (or shouldn't) answer — stop auto-replying on
-      // this thread and hand it to a human. We (a) pause the bot here
-      // (sticky until re-enabled), (b) route the conversation to the
-      // configured handoff agent — null leaves it in the shared queue —
-      // (c) mark it pending with a short internal note so whoever picks it
-      // up has context, and (d) send the model's closing line, if it wrote
-      // one, so the customer isn't left in silence. Assigning fires the
-      // `on_conversation_assigned` trigger, which notifies the agent.
-      const summary = buildHandoffSummary({
-        messages,
-        replyCount: conv.ai_reply_count ?? 0,
-      })
-      // Only the run that flips the flag gets a row back, so two quick
-      // inbounds can't both send a closing line.
-      const { data: paused, error: pauseErr } = await db
-        .from('conversations')
-        .update({
-          ai_autoreply_disabled: true,
-          ai_handoff_summary: summary,
-          status: 'pending',
-        })
-        .eq('id', conversationId)
-        .eq('ai_autoreply_disabled', false)
-        .select('assigned_agent_id')
-        .maybeSingle()
-      if (pauseErr) console.error('[ai auto-reply] pause failed:', pauseErr)
-      // Only set the assignee when a target is configured AND the thread
-      // isn't already owned — never stomp an existing human assignment.
-      if (config.handoffAgentId) {
-        await db
-          .from('conversations')
-          .update({ assigned_agent_id: config.handoffAgentId })
-          .eq('id', conversationId)
-          .is('assigned_agent_id', null)
-      }
-      // A failed pause still sends: the line may tell the customer to go to
-      // the emergency room.
-      if (text && (pauseErr || (paused && !paused.assigned_agent_id))) {
-        await engineSendText({
-          accountId,
-          userId: configOwnerUserId,
-          conversationId,
-          contactId,
-          text,
-          aiGenerated: true,
-        })
-      }
+    if (handoff || !text || appointmentLost) {
+      await handOffWith(text)
       return
     }
 
@@ -261,6 +216,80 @@ export async function dispatchInboundToAiReply(
   }
 }
 
+/**
+ * Stop auto-replying on this thread and hand it to a human. We (a) pause the
+ * bot (until someone resumes it or the chat is closed and the customer
+ * writes again), (b) mark the thread pending with a short internal note so
+ * whoever picks it up has context, (c) route it to the configured handoff
+ * agent — null leaves it in the shared queue — and (d) send the model's
+ * closing line, if it wrote one, so the customer isn't left in silence.
+ * Assigning fires the `on_conversation_assigned` trigger, which notifies the
+ * agent.
+ */
+async function handOff(
+  db: ReturnType<typeof supabaseAdmin>,
+  { accountId, conversationId, contactId, configOwnerUserId }: DispatchArgs,
+  {
+    closingLine,
+    handoffAgentId,
+    messages,
+    replyCount,
+  }: {
+    closingLine: string
+    handoffAgentId: string | null
+    messages: ChatMessage[]
+    replyCount: number
+  },
+): Promise<void> {
+  // Only the run that flips the flag gets a row back, so two quick
+  // inbounds can't both send a closing line.
+  const { data: paused, error: pauseErr } = await db
+    .from('conversations')
+    .update({
+      ai_autoreply_disabled: true,
+      ai_handoff_summary: buildHandoffSummary({ messages, replyCount }),
+      status: 'pending',
+    })
+    .eq('id', conversationId)
+    .eq('ai_autoreply_disabled', false)
+    .select('assigned_agent_id')
+    .maybeSingle()
+  if (pauseErr) console.error('[ai auto-reply] pause failed:', pauseErr)
+  // Only set the assignee when a target is configured AND the thread
+  // isn't already owned — never stomp an existing human assignment.
+  let assigned: { assigned_agent_id: string | null } | null = null
+  if (handoffAgentId) {
+    const { data } = await db
+      .from('conversations')
+      .update({ assigned_agent_id: handoffAgentId })
+      .eq('id', conversationId)
+      .is('assigned_agent_id', null)
+      .select('assigned_agent_id')
+      .maybeSingle()
+    assigned = data
+  }
+  // A failed pause still sends: the line may tell the customer to go to
+  // the emergency room.
+  if (closingLine && (pauseErr || (paused && !paused.assigned_agent_id))) {
+    await engineSendText({
+      accountId,
+      userId: configOwnerUserId,
+      conversationId,
+      contactId,
+      text: closingLine,
+      aiGenerated: true,
+    })
+  }
+  if (assigned?.assigned_agent_id) {
+    await runAutomationsForTrigger({
+      accountId,
+      triggerType: 'conversation_assigned',
+      contactId,
+      context: { conversation_id: conversationId, agent_id: assigned.assigned_agent_id },
+    })
+  }
+}
+
 const RETRY_DELAYS_MS = [2_000, 5_000, 10_000]
 /** The webhook gets 60 s in all and one call may take 30 s. */
 const RETRY_WINDOW_MS = 25_000
@@ -288,6 +317,8 @@ async function generateWithRetry(args: GenerateArgs): Promise<GenerateResult> {
   }
 }
 
+/** A newer message counts only if the AI will answer it: a photo without a
+ *  caption or a button tap must not leave this question unanswered. */
 async function hasNewerInbound(
   db: ReturnType<typeof supabaseAdmin>,
   conversationId: string,
@@ -298,7 +329,12 @@ async function hasNewerInbound(
     .select('message_id')
     .eq('conversation_id', conversationId)
     .eq('sender_type', 'customer')
+    .neq('content_type', 'interactive')
+    .not('content_text', 'is', null)
     .order('created_at', { ascending: false })
+    // Meta's timestamps are in seconds; ties must resolve the same way for
+    // every run, or two quick messages could each wait for the other.
+    .order('id', { ascending: false })
     .limit(1)
   if (error || !data || data.length === 0) return false
   return data[0].message_id !== inboundMessageId

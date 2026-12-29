@@ -17,6 +17,11 @@ const h = vi.hoisted(() => ({
     /** Row `lookupInternalIdByMetaId` resolves for a `context.id`. */
     replyContextParent: null as { id: string } | null,
     conversation: { id: 'conv-1', unread_count: 0, account_id: 'acc-1' },
+    /** Message ids whose insert fails, as when the database is down. */
+    failingMessageIds: [] as string[],
+    configLookupError: null as { message: string } | null,
+    /** Patches applied to a stored message (the mirrored media URL). */
+    messageUpdates: [] as { patch: Record<string, unknown>; id: unknown }[],
     upsertCalls: [] as { row: Record<string, unknown>; options: unknown }[],
     rpcCalls: [] as { name: string; args: Record<string, unknown> }[],
     afterCallbacks: [] as (() => Promise<void> | void)[],
@@ -66,6 +71,9 @@ vi.mock('@supabase/supabase-js', () => ({
             select: (columns: string) => ({
               eq: (_column: string, value: unknown) => {
                 h.state.whatsappConfigLookups.push({ columns, value })
+                if (h.state.configLookupError) {
+                  return Promise.resolve({ data: null, error: h.state.configLookupError })
+                }
                 return Promise.resolve({
                   data: [
                     {
@@ -221,6 +229,12 @@ vi.mock('@supabase/supabase-js', () => ({
             // Idempotent insert: upsert(...).select('id')
             upsert: (row: Record<string, unknown>, options: unknown) => {
               h.state.upsertCalls.push({ row, options })
+              if (h.state.failingMessageIds.includes(row.message_id as string)) {
+                return {
+                  select: () =>
+                    Promise.resolve({ data: null, error: { message: 'db down' } }),
+                }
+              }
               return {
                 select: () =>
                   Promise.resolve({
@@ -229,6 +243,12 @@ vi.mock('@supabase/supabase-js', () => ({
                   }),
               }
             },
+            update: (patch: Record<string, unknown>) => ({
+              eq: (_column: string, id: unknown) => {
+                h.state.messageUpdates.push({ patch, id })
+                return Promise.resolve({ error: null })
+              },
+            }),
           }
         default:
           throw new Error(`unexpected table: ${table}`)
@@ -390,6 +410,9 @@ beforeEach(() => {
   h.state.replyContextParent = null
   h.state.conversation = { id: 'conv-1', unread_count: 0, account_id: 'acc-1' }
   h.state.upsertCalls = []
+  h.state.failingMessageIds = []
+  h.state.configLookupError = null
+  h.state.messageUpdates = []
   h.state.rpcCalls = []
   h.state.afterCallbacks = []
   h.state.automationStarted = 0
@@ -465,6 +488,69 @@ describe('inbound webhook: idempotent insert (#367)', () => {
     expect(h.runAutomationsForTrigger).not.toHaveBeenCalled()
     expect(h.dispatchInboundToAiReply).not.toHaveBeenCalled()
     expect(h.dispatchWebhookEvent).not.toHaveBeenCalled()
+  })
+})
+
+describe('inbound webhook: a message is never acknowledged before it is stored', () => {
+  const SECOND = { ...TEXT_MESSAGE, id: 'wamid.TEST2' }
+  const batchRequest = () =>
+    signedPost(
+      JSON.stringify({
+        entry: [
+          {
+            changes: [
+              {
+                field: 'messages',
+                value: {
+                  metadata: { phone_number_id: 'pn-1' },
+                  contacts: LEGACY_CONTACTS,
+                  messages: [TEXT_MESSAGE, SECOND],
+                },
+              },
+            ],
+          },
+        ],
+      }),
+    )
+  const status = (res: unknown) => (res as { init?: { status?: number } }).init?.status
+
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    return () => vi.mocked(console.error).mockRestore()
+  })
+
+  it('stores the message before answering and leaves the slow work for later', async () => {
+    const res = await POST(inboundRequest())
+    expect(status(res)).toBe(200)
+    expect(h.state.upsertCalls).toHaveLength(1)
+    expect(h.dispatchInboundToFlows).not.toHaveBeenCalled()
+  })
+
+  it('answers 500 so Meta sends it again when the insert fails', async () => {
+    h.state.failingMessageIds = ['wamid.TEST1']
+    expect(status(await runWebhook())).toBe(500)
+    expect(h.dispatchInboundToFlows).not.toHaveBeenCalled()
+
+    h.state.failingMessageIds = []
+    h.state.afterCallbacks = []
+    expect(status(await runWebhook())).toBe(200)
+    expect(h.dispatchInboundToFlows).toHaveBeenCalledTimes(1)
+  })
+
+  it('answers 500 when the number cannot be looked up', async () => {
+    h.state.configLookupError = { message: 'db down' }
+    expect(status(await runWebhook())).toBe(500)
+  })
+
+  it('still stores and answers the rest of a batch when one message fails', async () => {
+    h.state.failingMessageIds = ['wamid.TEST1']
+    expect(status(await POST(batchRequest()))).toBe(500)
+    for (const cb of h.state.afterCallbacks) await cb()
+
+    expect(h.dispatchInboundToAiReply).toHaveBeenCalledTimes(1)
+    expect(h.dispatchInboundToAiReply.mock.calls[0][0]).toMatchObject({
+      inboundMessageId: 'wamid.TEST2',
+    })
   })
 })
 
@@ -641,9 +727,18 @@ describe('inbound webhook: inbound media is mirrored (#466)', () => {
     expect(h.state.storageUploads[0].path).toBe(
       'account-acc-1/inbound/1234567890123456-image-1700000000.jpg',
     )
+    expect(h.state.messageUpdates).toEqual([
+      {
+        id: 'msg-1',
+        patch: {
+          media_url:
+            '/api/media/chat-media/account-acc-1/inbound/1234567890123456-image-1700000000.jpg',
+        },
+      },
+    ])
     expect(h.state.upsertCalls[0].row).toMatchObject({
-      media_url:
-        '/api/media/chat-media/account-acc-1/inbound/1234567890123456-image-1700000000.jpg',
+      // The message is stored first, with the proxy URL.
+      media_url: '/api/whatsapp/media/1234567890123456',
       // Meta's MIME type used to be discarded outright (`void mediaType`).
       media_type: 'image/jpeg',
     })
@@ -657,6 +752,7 @@ describe('inbound webhook: inbound media is mirrored (#466)', () => {
     // The message still lands, and it still lands with a usable URL —
     // the mirror failing must never cost us the message.
     expect(h.state.upsertCalls).toHaveLength(1)
+    expect(h.state.messageUpdates).toHaveLength(0)
     expect(h.state.upsertCalls[0].row).toMatchObject({
       media_url: '/api/whatsapp/media/1234567890123456',
       media_type: 'image/jpeg',
@@ -1276,6 +1372,28 @@ describe('inbound webhook: automation waiting for a reply', () => {
     expect(triggersFired()).not.toContain('new_message_received')
     expect(triggersFired()).not.toContain('keyword_match')
     expect(h.dispatchInboundToAiReply).not.toHaveBeenCalled()
+  })
+
+  const replyOn = (...types: string[]) =>
+    h.runAutomationsForTrigger.mockImplementation(((input: { triggerType: string }) =>
+      Promise.resolve(types.includes(input.triggerType))) as never)
+
+  it('keeps the AI quiet when an automation already answered this message', async () => {
+    replyOn('keyword_match')
+    await runWebhook()
+    expect(h.dispatchInboundToAiReply).not.toHaveBeenCalled()
+  })
+
+  it('lets the AI answer when no automation messaged the customer', async () => {
+    replyOn()
+    await runWebhook()
+    expect(h.dispatchInboundToAiReply).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets the AI answer the question after a welcome message', async () => {
+    replyOn('first_inbound_message', 'new_contact_created')
+    await runWebhook()
+    expect(h.dispatchInboundToAiReply).toHaveBeenCalledTimes(1)
   })
 
   it('leaves the message to a flow that consumed it', async () => {

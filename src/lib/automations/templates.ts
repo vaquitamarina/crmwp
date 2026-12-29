@@ -123,7 +123,9 @@ export const AUTOMATION_TEMPLATES: Record<TemplateSlug, AutomationTemplateDefini
     steps: [
       {
         step_type: 'wait',
-        step_config: { amount: 1, unit: 'days' },
+        // Under 24 h, or WhatsApp only accepts approved templates; close to it,
+        // so a morning message isn't followed up before dawn.
+        step_config: { amount: 23, unit: 'hours' },
       },
       {
         step_type: 'send_message',

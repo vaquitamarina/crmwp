@@ -1259,7 +1259,7 @@
         },
         "time_based": {
           "label": "Time-Based",
-          "hint": "On a recurring schedule"
+          "hint": "No longer available: choose another trigger"
         }
       },
       "trigger": "Trigger",
@@ -1269,9 +1269,6 @@
       "replyIds": "Reply IDs",
       "replyIdsHint": "yes, no, more_info",
       "replyIdsHelp": "Comma-separated button/list-row ids to match, exact. Use the same ids you set on a Send Buttons / Send List step.",
-      "schedule": "Schedule",
-      "scheduleHint": "Cron expression (e.g. 0 9 * * 1-5)",
-      "schedulePlaceholder": "Cron expression or HH:mm",
       "active": "Active",
       "activeAria": "Active",
       "save": "Save",
@@ -1337,7 +1334,7 @@
         "tagLabel": "Tag",
         "modeLabel": "Mode",
         "modes": {
-          "round_robin": "Round-robin",
+          "round_robin": "Least busy (fewest open chats)",
           "specific": "Specific agent"
         },
         "agentLabel": "Agent",
@@ -2239,7 +2236,9 @@
       "autoReply": "Auto-reply to inbound messages",
       "autoReplyDesc": "The bot answers new inbound messages automatically (only when no flow handles them and no agent is assigned). Hands off to a human when it can’t help.",
       "maxAutoReplies": "Max auto-replies per conversation",
-      "maxAutoRepliesDesc": "After this many bot replies in one thread, the bot goes quiet.",
+      "maxAutoRepliesDesc": "After this many replies, the bot pauses and hands the chat to a person. If you close the conversation, the bot answers again when the customer writes back.",
+      "appointments": "Take appointment requests",
+      "appointmentsDesc": "The bot asks for name, service and time, tags the contact and creates a card in the “Citas” pipeline. A person confirms each appointment. Allow 8 replies or more, because collecting the details takes several messages.",
       "handoffTo": "Hand off to",
       "handoffToDesc": "When the bot can’t help — or hits the reply cap — it pauses and routes the chat here, with a short note on what happened.",
       "handoffQueue": "Unassigned queue (any agent can pick it up)",
@@ -2558,7 +2557,7 @@
     },
     "follow_up_reminder": {
       "name": "Follow-up Reminder",
-      "description": "Send a nudge if a contact has not replied within 24 hours.",
+      "description": "Send a nudge 23 hours after the customer's last message, while WhatsApp still allows free text.",
       "text": "Just circling back — did you have any other questions for us? Happy to help!"
     }
   },
@@ -2816,7 +2815,7 @@
       "keywordRequired": "at least one keyword is required",
       "keywordsEmpty": "keywords cannot be empty strings",
       "matchTypeInvalid": "match type must be \"exact\", \"contains\" or \"word\"",
-      "scheduleRequired": "schedule is required",
+      "timeBasedUnavailable": "schedule triggers are not available",
       "replyIdRequired": "at least one reply id is required",
       "replyIdsEmpty": "reply ids cannot be empty strings"
     },
@@ -2913,6 +2912,9 @@
     }
   },
   "Api": {
+    "conversations": {
+      "agentIdRequired": "agent_id must be a member id or null"
+    },
     "common": {
       "notFound": "Not found",
       "invalidJson": "Invalid JSON",
@@ -2985,6 +2987,7 @@
       "validateWithProviderFailed": "Could not validate the API key with the provider.",
       "embeddingsKeyError": "Embeddings key: {message}",
       "validateEmbeddingsFailed": "Could not validate the embeddings key.",
+      "appointmentSetupFailed": "The settings were saved, but the appointment pipeline could not be set up. Save again.",
       "saveConfigFailed": "Failed to save AI configuration",
       "deleteConfigFailed": "Failed to delete AI configuration",
       "conversationIdRequired": "conversation_id is required",

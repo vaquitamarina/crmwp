@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { APPOINTMENT_PIPELINE, APPOINTMENT_TAG } from '../ai/defaults.ts'
+import { ensureAppointmentSetup } from '../ai/appointment-setup.ts'
 import {
   PROSPECT_FLOW,
   PROSPECT_TAG,
@@ -54,41 +54,6 @@ async function ensureTag(
   return created.id
 }
 
-async function ensureAppointmentPipeline(
-  db: SupabaseClient,
-  account: DemoAccount,
-): Promise<void> {
-  const found = await ok(
-    db
-      .from('pipelines')
-      .select('id')
-      .eq('account_id', account.id)
-      .eq('name', APPOINTMENT_PIPELINE)
-      .limit(1)
-      .maybeSingle(),
-  )
-  const pipeline =
-    found ??
-    (await ok(
-      db
-        .from('pipelines')
-        .insert({ account_id: account.id, user_id: account.ownerId, name: APPOINTMENT_PIPELINE })
-        .select('id')
-        .maybeSingle(),
-    ))
-  const stage = await ok(
-    db.from('pipeline_stages').select('id').eq('pipeline_id', pipeline.id).limit(1).maybeSingle(),
-  )
-  if (stage) return
-  await ok(
-    db.from('pipeline_stages').insert([
-      { pipeline_id: pipeline.id, name: 'Solicitada', position: 0, color: '#eab308' },
-      { pipeline_id: pipeline.id, name: 'Confirmada', position: 1, color: '#3b82f6' },
-      { pipeline_id: pipeline.id, name: 'Atendida', position: 2, color: '#22c55e' },
-    ]),
-  )
-}
-
 async function ensureFlows(
   db: SupabaseClient,
   account: DemoAccount,
@@ -138,9 +103,8 @@ export async function setupDemo(
     )
   }
 
-  await ensureTag(db, account, APPOINTMENT_TAG, '#eab308')
+  await ensureAppointmentSetup(db, { accountId: account.id, userId: account.ownerId })
   const prospectTagId = await ensureTag(db, account, PROSPECT_TAG, '#22c55e')
-  await ensureAppointmentPipeline(db, account)
   await ensureFlows(db, account, prospectTagId)
   await ok(
     db
@@ -157,13 +121,14 @@ export async function setupDemo(
         is_active: true,
         auto_reply_enabled: true,
         auto_reply_max_per_conversation: 20,
+        appointments_enabled: true,
         handoff_agent_id: account.ownerId,
       })
       .eq('account_id', account.id),
   )
 }
 
-/** Active automations that silence the AI for the whole account. */
+/** Active automations that may answer a message before the AI does. */
 export async function findBlockingAutomations(
   db: SupabaseClient,
   accountId: string,

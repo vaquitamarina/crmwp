@@ -12,7 +12,7 @@ const h = vi.hoisted(() => ({
     owned: null as { id: string } | null,
     ownedCustomField: null as { id: string } | null,
     /** Row the account-scoped `conversations` lookup resolves. */
-    ownedConversation: null as { id: string } | null,
+    ownedConversation: null as { id: string; assigned_agent_id?: string | null } | null,
     automations: [] as Record<string, unknown>[],
     steps: [] as Record<string, unknown>[],
     fromCalls: [] as string[],
@@ -25,6 +25,8 @@ const h = vi.hoisted(() => ({
     pendingUpdateError: null as { message: string } | null,
     pendingInsertError: null as { message: string } | null,
     pendingInsertErrorsOnce: [] as { message: string; code?: string }[],
+    members: [] as { user_id: string; account_role: string; account_id: string }[],
+    openChats: {} as Record<string, number>,
   },
 }));
 
@@ -40,6 +42,7 @@ vi.mock("./admin-client", () => {
       const cell = row[k] ?? null;
       if (op === "eq") return cell === v;
       if (op === "is") return cell === v;
+      if (op === "in") return (v as unknown[]).includes(cell);
       if (op === "gte") return (cell as number | string) >= (v as number | string);
       if (op === "gt") return (cell as number | string) > (v as number | string);
       if (op === "lte") return (cell as number | string) <= (v as number | string);
@@ -90,7 +93,15 @@ vi.mock("./admin-client", () => {
       // ownership guard / condition read
       return { data: state.owned, error: null };
     }
+    if (table === "profiles") {
+      return { data: state.members.filter((r) => matches(r, ops.filters)), error: null };
+    }
     if (table === "conversations") {
+      const countFor = ops.filters.find(([, k]) => k === "assigned_agent_id")?.[2];
+      if (countFor) return { count: state.openChats[countFor as string] ?? 0, error: null };
+      if (type === "update" && state.ownedConversation) {
+        Object.assign(state.ownedConversation, ops.payload);
+      }
       return { data: state.ownedConversation, error: null };
     }
     if (table === "custom_fields") {
@@ -147,6 +158,8 @@ vi.mock("./admin-client", () => {
       upsert: (p: unknown) => ((ops.type = "upsert"), (ops.payload = p), b),
       eq: (k: string, v: unknown) => (ops.filters.push(["eq", k, v]), b),
       is: (k: string, v: unknown) => (ops.filters.push(["is", k, v]), b),
+      in: (k: string, v: unknown) => (ops.filters.push(["in", k, v]), b),
+      neq: (k: string, v: unknown) => (ops.filters.push(["neq", k, v]), b),
       gte: (k: string, v: unknown) => (ops.filters.push(["gte", k, v]), b),
       gt: (k: string, v: unknown) => (ops.filters.push(["gt", k, v]), b),
       lte: (k: string, v: unknown) => (ops.filters.push(["lte", k, v]), b),
@@ -208,6 +221,8 @@ beforeEach(() => {
   h.state.pendingUpdateError = null;
   h.state.pendingInsertError = null;
   h.state.pendingInsertErrorsOnce = [];
+  h.state.members = [];
+  h.state.openChats = {};
   vi.clearAllMocks();
 });
 
@@ -1311,5 +1326,88 @@ describe("wait_for_reply", () => {
         vi.useRealTimers();
       }
     });
+  });
+});
+
+describe("assign_conversation and conversation_assigned", () => {
+  const assign = (over: Record<string, unknown> = {}) => ({
+    id: "assign", automation_id: "a1", step_type: "assign_conversation",
+    step_config: { mode: "round_robin" }, position: 0, parent_step_id: null, ...over,
+  });
+  const say = (automation_id: string) => ({
+    id: `say-${automation_id}`, automation_id, step_type: "send_message",
+    step_config: { text: "hi" }, position: 1, parent_step_id: null,
+  });
+  const automation = (id: string) => ({
+    id, account_id: ACCOUNT, user_id: "owner", trigger_type: "keyword_match",
+    trigger_config: { keywords: ["hi"] }, is_active: true,
+  });
+  const fire = () =>
+    runAutomationsForTrigger({
+      accountId: ACCOUNT,
+      triggerType: "keyword_match",
+      contactId: "c1",
+      context: { message_text: "hi" },
+    });
+
+  beforeEach(() => {
+    // The dispatch mock ignores trigger_type, so a chained dispatch would
+    // re-run the same automation; the depth cap is what stops it.
+    h.state.owned = { id: "c1" };
+    h.state.ownedConversation = { id: "conv1", assigned_agent_id: null };
+    h.state.automations = [automation("a1")];
+    h.state.members = [
+      { user_id: "u-owner", account_role: "owner", account_id: ACCOUNT },
+      { user_id: "u-ana", account_role: "agent", account_id: ACCOUNT },
+      { user_id: "u-view", account_role: "viewer", account_id: ACCOUNT },
+    ];
+    h.state.openChats = { "u-owner": 4, "u-ana": 1, "u-view": 0 };
+    h.state.steps = [assign()];
+  });
+
+  it("picks the least busy member who can reply, never a viewer", async () => {
+    await fire();
+    expect(h.state.ownedConversation?.assigned_agent_id).toBe("u-ana");
+  });
+
+  it("leaves a chat with the agent who already has it", async () => {
+    h.state.ownedConversation = { id: "conv1", assigned_agent_id: "u-owner" };
+    await fire();
+    expect(h.state.ownedConversation.assigned_agent_id).toBe("u-owner");
+    expect(h.state.logInserts).toHaveLength(1);
+  });
+
+  it("fires conversation_assigned once the agent changes", async () => {
+    await fire();
+    expect(h.state.logInserts.map((l) => l.trigger_event)).toEqual([
+      "keyword_match",
+      "conversation_assigned",
+    ]);
+  });
+
+  it("stops two automations that keep reassigning the same chat", async () => {
+    h.state.automations = [automation("a1"), automation("a2")];
+    h.state.steps = [
+      assign({ step_config: { mode: "specific", agent_id: "u-ana" } }),
+      assign({ id: "assign2", automation_id: "a2", step_config: { mode: "specific", agent_id: "u-owner" } }),
+    ];
+    await fire();
+    expect(h.state.logInserts.length).toBeLessThan(40);
+  });
+
+  it("reports whether the customer was messaged", async () => {
+    expect(await fire()).toBe(false);
+    h.state.steps = [say("a1")];
+    expect(await fire()).toBe(true);
+    vi.mocked(engineSendText).mockRejectedValueOnce(new Error("Meta down"));
+    expect(await fire()).toBe(false);
+  });
+
+  it("does not count a message still waiting to be sent", async () => {
+    h.state.steps = [
+      { ...say("a1"), id: "w", step_type: "wait", step_config: { amount: 20, unit: "hours" }, position: 0 },
+      say("a1"),
+    ];
+    expect(await fire()).toBe(false);
   });
 });

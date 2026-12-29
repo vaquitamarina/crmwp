@@ -24,8 +24,7 @@ export const AI_PROVIDER_DEFAULT_MODEL: Record<AiProvider, string> = {
  */
 export const HANDOFF_SENTINEL = '[[HANDOFF]]'
 
-/** An account gets appointment requests in its CRM by having this tag and
- *  this pipeline, plus a prompt that teaches the `[[CITA: …]]` marker. */
+/** Names given to the tag and pipeline that `ensureAppointmentSetup` makes. */
 export const APPOINTMENT_TAG = 'Solicitud de cita'
 export const APPOINTMENT_PIPELINE = 'Citas'
 
@@ -86,9 +85,11 @@ export function buildSystemPrompt(args: {
   mode: 'draft' | 'auto_reply'
   /** Knowledge-base excerpts retrieved for the current question. */
   knowledge?: string[]
+  /** Teach the bot to take appointment requests (auto-reply mode only). */
+  appointments?: boolean
   now?: Date
 }): string {
-  const { userPrompt, mode, knowledge, now = new Date() } = args
+  const { userPrompt, mode, knowledge, appointments, now = new Date() } = args
   const parts: string[] = [
     'You are a customer-messaging assistant for a business that uses a WhatsApp CRM. ' +
       'You are shown the recent WhatsApp conversation between the business (assistant) and a customer (user). ' +
@@ -104,6 +105,14 @@ export function buildSystemPrompt(args: {
       `You are replying automatically with no human in the loop. If you cannot confidently and safely help — the customer explicitly asks for a human, is upset or complaining, or the request needs information you do not have — write one short message telling the customer that a person will continue the chat, and end it with ${HANDOFF_SENTINEL}. A human agent will then take over and you stop replying. Prefer handing off over guessing, unless the business instructions below say how to handle that case.`,
       `Current date and time at the business (${BUSINESS_TIME_ZONE}, 24-hour clock): ${businessClock(now)}. The next seven days, starting tomorrow: ${upcomingDays(now)}.`,
     )
+    // A prompt that already explains the marker has its own rules for it.
+    if (appointments && !userPrompt?.includes('[[CITA')) {
+      parts.push(
+        'Appointment requests: you can take requests, but only the business confirms them. When the customer wants an appointment, get three details, asking for one at a time and never again for one already given: their name, the service, and the preferred day and time. Do not hand off just because you cannot see the calendar. ' +
+          'Once you have all three, summarize them, say the business will confirm, and end that message with this marker, which the customer never sees: [[CITA: name | service | day with date and time]]. Without the marker the business never receives the request. ' +
+          'Do not use it while a detail is missing. If a detail changes later, send the marker again with the corrected details. Never say the appointment is confirmed or booked.',
+      )
+    }
   }
 
   if (userPrompt && userPrompt.trim()) {

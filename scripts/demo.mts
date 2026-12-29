@@ -49,7 +49,7 @@ async function main(): Promise<number> {
     await setupDemo(db, account, clinic)
     const blocking = await findBlockingAutomations(db, account.id)
     if (blocking.length > 0) {
-      console.warn(`Atención: la IA no responderá mientras sigan activas estas automatizaciones: ${blocking.join(', ')}.`)
+      console.warn(`Atención: estas automatizaciones pueden contestar en lugar de la IA: ${blocking.join(', ')}.`)
     }
     console.log('Listo. La demo ya responde con los datos nuevos.')
     return 0

@@ -76,6 +76,7 @@ export function AiConfig() {
   const [systemPrompt, setSystemPrompt] = useState('');
   const [isActive, setIsActive] = useState(false);
   const [autoReplyEnabled, setAutoReplyEnabled] = useState(false);
+  const [appointmentsEnabled, setAppointmentsEnabled] = useState(false);
   const [maxPerConversation, setMaxPerConversation] = useState(3);
   // Empty string = leave unassigned (shared queue).
   const [handoffAgentId, setHandoffAgentId] = useState('');
@@ -104,6 +105,7 @@ export function AiConfig() {
         setSystemPrompt(data.system_prompt ?? '');
         setIsActive(data.is_active);
         setAutoReplyEnabled(data.auto_reply_enabled);
+        setAppointmentsEnabled(data.appointments_enabled);
         setMaxPerConversation(data.auto_reply_max_per_conversation ?? 3);
         setHandoffAgentId(data.handoff_agent_id ?? '');
         setHasStoredKey(Boolean(data.has_key));
@@ -155,6 +157,7 @@ export function AiConfig() {
     system_prompt: systemPrompt.trim() || null,
     is_active: isActive,
     auto_reply_enabled: autoReplyEnabled,
+    appointments_enabled: appointmentsEnabled,
     auto_reply_max_per_conversation: maxPerConversation,
     handoff_agent_id: handoffAgentId || null,
   });
@@ -234,6 +237,7 @@ export function AiConfig() {
         setEmbeddingsKeyEdited(false);
         setIsActive(false);
         setAutoReplyEnabled(false);
+        setAppointmentsEnabled(false);
         setSystemPrompt('');
         setHandoffAgentId('');
       } else {
@@ -466,6 +470,21 @@ export function AiConfig() {
                 checked={autoReplyEnabled}
                 onCheckedChange={setAutoReplyEnabled}
                 disabled={disabled || !isActive}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+              <div>
+                <Label htmlFor="ai-appointments">{t('appointments')}</Label>
+                <p className="text-xs text-muted-foreground">
+                  {t('appointmentsDesc')}
+                </p>
+              </div>
+              <Switch
+                id="ai-appointments"
+                checked={appointmentsEnabled}
+                onCheckedChange={setAppointmentsEnabled}
+                disabled={disabled || !isActive || !autoReplyEnabled}
               />
             </div>
 

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
-import { APPOINTMENT_PIPELINE, APPOINTMENT_TAG } from './defaults'
+import { ensureAppointmentSetup } from './appointment-setup'
 import type { AppointmentRequest } from './types'
 
 interface RecordArgs {
@@ -16,42 +16,28 @@ interface RecordArgs {
  * card per conversation. The model repeats the request when a detail
  * changes, so an existing card is updated in place, wherever staff moved it.
  *
- * Never throws: the customer's reply must go out even if this fails.
+ * Never throws. Returns false when the request is not in the CRM, so the
+ * caller can get a person to look at the chat.
  */
 export async function recordAppointmentRequest(
   db: SupabaseClient,
   args: RecordArgs,
-): Promise<void> {
+): Promise<boolean> {
   const { accountId, userId, contactId, conversationId, appointment } = args
   try {
-    const { data: tag } = await db
-      .from('tags')
-      .select('id')
-      .eq('account_id', accountId)
-      .eq('name', APPOINTMENT_TAG)
-      .limit(1)
-      .maybeSingle()
-    if (tag) await addContactTagIfAbsent(db, { accountId, contactId, tagId: tag.id })
-
-    const { data: pipeline } = await db
-      .from('pipelines')
-      .select('id')
-      .eq('account_id', accountId)
-      .eq('name', APPOINTMENT_PIPELINE)
-      .limit(1)
-      .maybeSingle()
-    if (!pipeline) return
+    const { tagId, pipelineId } = await ensureAppointmentSetup(db, { accountId, userId })
+    await addContactTagIfAbsent(db, { accountId, contactId, tagId })
 
     const details = {
       title: `${appointment.name} · ${appointment.treatment} · ${appointment.time}`,
-      notes: `Nombre: ${appointment.name}\nTratamiento: ${appointment.treatment}\nHorario preferido: ${appointment.time}`,
+      notes: `Nombre: ${appointment.name}\nServicio: ${appointment.treatment}\nHorario preferido: ${appointment.time}`,
     }
 
     const { data: open, error: openErr } = await db
       .from('deals')
       .select('id')
       .eq('account_id', accountId)
-      .eq('pipeline_id', pipeline.id)
+      .eq('pipeline_id', pipelineId)
       .eq('conversation_id', conversationId)
       .eq('status', 'open')
       .limit(1)
@@ -60,25 +46,25 @@ export async function recordAppointmentRequest(
     if (open) {
       const { error } = await db.from('deals').update(details).eq('id', open.id)
       if (error) throw error
-      return
+      return true
     }
 
     const [{ data: stage }, { data: account }] = await Promise.all([
       db
         .from('pipeline_stages')
         .select('id')
-        .eq('pipeline_id', pipeline.id)
+        .eq('pipeline_id', pipelineId)
         .order('position', { ascending: true })
         .limit(1)
         .maybeSingle(),
       db.from('accounts').select('default_currency').eq('id', accountId).maybeSingle(),
     ])
-    if (!stage) return
+    if (!stage) throw new Error('the appointment pipeline has no stages')
     const { error } = await db.from('deals').insert({
       ...details,
       account_id: accountId,
       user_id: userId,
-      pipeline_id: pipeline.id,
+      pipeline_id: pipelineId,
       stage_id: stage.id,
       contact_id: contactId,
       conversation_id: conversationId,
@@ -86,7 +72,9 @@ export async function recordAppointmentRequest(
       status: 'open',
     })
     if (error) throw error
+    return true
   } catch (err) {
     console.error('[ai appointment] could not record the request:', err)
+    return false
   }
 }

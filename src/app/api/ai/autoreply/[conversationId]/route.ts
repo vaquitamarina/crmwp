@@ -1,7 +1,8 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import { runAutomationsForTrigger } from '@/lib/automations/engine'
 
 const t = getT('Api')
 
@@ -51,7 +52,7 @@ export async function POST(request: Request, { params }: Params) {
     // Confirm the conversation is in the caller's account before writing.
     const { data: conv, error: convErr } = await supabase
       .from('conversations')
-      .select('id')
+      .select('id, contact_id, assigned_agent_id')
       .eq('id', conversationId)
       .eq('account_id', accountId)
       .maybeSingle()
@@ -100,6 +101,17 @@ export async function POST(request: Request, { params }: Params) {
       return NextResponse.json(
         { error: t('ai.updateConversationFailed') },
         { status: 500 },
+      )
+    }
+
+    if (update.assigned_agent_id && conv.assigned_agent_id !== userId) {
+      after(() =>
+        runAutomationsForTrigger({
+          accountId,
+          triggerType: 'conversation_assigned',
+          contactId: conv.contact_id,
+          context: { conversation_id: conversationId, agent_id: userId },
+        }),
       )
     }
 

@@ -931,23 +931,22 @@ export function MessageThread({
     async (agentId: string | null) => {
       if (!conversation) return;
 
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("conversations")
-        .update({ assigned_agent_id: agentId })
-        .eq("id", conversation.id)
-        .select("assigned_agent_id")
-        .single();
+      const res = await fetch(`/api/conversations/${conversation.id}/assign`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agent_id: agentId }),
+      }).catch(() => null);
+      const data = await res?.json().catch(() => null);
 
-      if (error) {
-        console.error("Failed to update assignment:", error);
+      if (!res?.ok || !data) {
+        console.error("Failed to update assignment:", data?.error);
         toast.error(t("assignmentUpdateFailed"));
         return;
       }
 
       const { assignedAgentId, rejected } = resolveAssignmentResult(
         agentId,
-        data?.assigned_agent_id,
+        data.assigned_agent_id,
       );
       if (rejected) {
         toast.error(t("assigneeNoLongerMember"));

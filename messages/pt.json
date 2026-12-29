@@ -1259,7 +1259,7 @@
         },
         "time_based": {
           "label": "Por horário",
-          "hint": "Em um agendamento recorrente"
+          "hint": "Não está mais disponível: escolha outro gatilho"
         }
       },
       "trigger": "Gatilho",
@@ -1269,9 +1269,6 @@
       "replyIds": "IDs de resposta",
       "replyIdsHint": "sim, nao, mais_info",
       "replyIdsHelp": "IDs de botão/item de lista separados por vírgula, correspondência exata. Use os mesmos ids definidos em uma etapa Enviar botões / Enviar lista.",
-      "schedule": "Agendamento",
-      "scheduleHint": "Expressão cron (ex.: 0 9 * * 1-5)",
-      "schedulePlaceholder": "Expressão cron ou HH:mm",
       "active": "Ativa",
       "activeAria": "Ativa",
       "save": "Salvar",
@@ -1337,7 +1334,7 @@
         "tagLabel": "Tag",
         "modeLabel": "Modo",
         "modes": {
-          "round_robin": "Rodízio",
+          "round_robin": "Equilibrado (quem tiver menos conversas abertas)",
           "specific": "Agente específico"
         },
         "agentLabel": "Agente",
@@ -2239,7 +2236,9 @@
       "autoReply": "Responder automaticamente a mensagens recebidas",
       "autoReplyDesc": "O bot responde automaticamente a novas mensagens recebidas (apenas quando nenhum fluxo as trata e nenhum agente está atribuído). Transfere para um humano quando não consegue ajudar.",
       "maxAutoReplies": "Máximo de respostas automáticas por conversa",
-      "maxAutoRepliesDesc": "Após esta quantidade de respostas do bot em uma mesma conversa, o bot fica em silêncio.",
+      "maxAutoRepliesDesc": "Após esta quantidade de respostas, o bot pausa e passa a conversa para uma pessoa. Se você fechar a conversa, o bot volta a atender quando o cliente escrever de novo.",
+      "appointments": "Receber solicitações de agendamento",
+      "appointmentsDesc": "O bot pede nome, serviço e horário, marca o contato com uma tag e cria um cartão no funil “Citas”. Uma pessoa confirma cada agendamento. Permita 8 respostas ou mais, porque reunir os dados leva várias mensagens.",
       "handoffTo": "Transferir para",
       "handoffToDesc": "Quando o bot não consegue ajudar — ou atinge o limite de respostas — ele pausa e encaminha a conversa para aqui, com uma breve nota do que aconteceu.",
       "handoffQueue": "Fila sem atribuição (qualquer agente pode assumir)",
@@ -2558,7 +2557,7 @@
     },
     "follow_up_reminder": {
       "name": "Lembrete de acompanhamento",
-      "description": "Envie um lembrete se o contato não responder em 24 horas.",
+      "description": "Envie um lembrete 23 horas após a última mensagem do cliente, enquanto o WhatsApp ainda permite texto livre.",
       "text": "Passando para saber — ficou com mais alguma dúvida? Estamos à disposição!"
     }
   },
@@ -2816,7 +2815,7 @@
       "keywordRequired": "é necessária pelo menos uma palavra-chave",
       "keywordsEmpty": "as palavras-chave não podem ser vazias",
       "matchTypeInvalid": "o tipo de correspondência deve ser \"exact\", \"contains\" ou \"word\"",
-      "scheduleRequired": "o agendamento é obrigatório",
+      "timeBasedUnavailable": "o gatilho por horário não está disponível",
       "replyIdRequired": "é necessário pelo menos um ID de resposta",
       "replyIdsEmpty": "os IDs de resposta não podem ser vazios"
     },
@@ -2913,6 +2912,9 @@
     }
   },
   "Api": {
+    "conversations": {
+      "agentIdRequired": "agent_id deve ser o id de um membro ou null"
+    },
     "common": {
       "notFound": "Não encontrado",
       "invalidJson": "JSON inválido",
@@ -2985,6 +2987,7 @@
       "validateWithProviderFailed": "Não foi possível validar a chave de API com o provedor.",
       "embeddingsKeyError": "Chave de embeddings: {message}",
       "validateEmbeddingsFailed": "Não foi possível validar a chave de embeddings.",
+      "appointmentSetupFailed": "A configuração foi salva, mas não foi possível preparar o funil de agendamentos. Salve novamente.",
       "saveConfigFailed": "Falha ao salvar a configuração de IA",
       "deleteConfigFailed": "Falha ao excluir a configuração de IA",
       "conversationIdRequired": "conversation_id é obrigatório",

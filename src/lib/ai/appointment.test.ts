@@ -32,6 +32,7 @@ beforeEach(() => {
     ],
     pipeline_stages: [{ id: 'stage-1', pipeline_id: 'pipe-1', position: 0 }],
     accounts: [{ id: 'demo', default_currency: 'PEN' }],
+    ai_configs: [{ account_id: 'demo' }, { account_id: 'new' }],
     deals: [],
   }
 })
@@ -66,16 +67,29 @@ describe('recordAppointmentRequest', () => {
     })
   })
 
-  it('does nothing for an account without the tag and pipeline', async () => {
-    await record({ ...ARGS, accountId: 'unprepared' })
-    expect(addContactTagIfAbsent).not.toHaveBeenCalled()
-    expect(tables.deals).toHaveLength(0)
+  it('prepares a new account once and files its first request', async () => {
+    expect(await record({ ...ARGS, accountId: 'new' })).toBe(true)
+    await record({ ...ARGS, accountId: 'new', conversationId: 'conv-2' })
+
+    const pipelines = tables.pipelines.filter((p) => p.account_id === 'new')
+    expect(pipelines).toHaveLength(1)
+    expect(tables.pipeline_stages.filter((s) => s.pipeline_id === pipelines[0].id)).toHaveLength(3)
+    expect(tables.tags.filter((t) => t.account_id === 'new')).toHaveLength(1)
+    expect(tables.deals.map((d) => d.pipeline_id)).toEqual([pipelines[0].id, pipelines[0].id])
   })
 
-  it('swallows failures so the reply still goes out', async () => {
+  it('keeps using the same pipeline after it is renamed', async () => {
+    await record()
+    tables.pipelines[1].name = 'Agenda'
+    await record({ ...ARGS, conversationId: 'conv-2' })
+    expect(tables.deals.map((d) => d.pipeline_id)).toEqual(['pipe-1', 'pipe-1'])
+    expect(tables.pipelines).toHaveLength(2)
+  })
+
+  it('reports a failure instead of throwing', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     addContactTagIfAbsent.mockRejectedValue(new Error('db down'))
-    await expect(record()).resolves.toBeUndefined()
+    await expect(record()).resolves.toBe(false)
     error.mockRestore()
   })
 })

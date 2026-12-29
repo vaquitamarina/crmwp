@@ -16,11 +16,19 @@ interface Recorded {
 }
 
 /** Chainable stub shaped like the bit of postgrest this touches. */
-function stubClient(error: { message: string } | null = null) {
+function stubClient(error: { message: string } | null = null, aiOn = false) {
   const calls: Recorded[] = []
 
   const client = {
     from(table: string) {
+      if (table === 'ai_configs') {
+        const query = {
+          select: () => query,
+          eq: () => query,
+          maybeSingle: async () => ({ data: aiOn ? { account_id: 'acc-1' } : null }),
+        }
+        return query
+      }
       const rec: Recorded = { table, payload: null, filters: [] }
       calls.push(rec)
       const builder = {
@@ -49,6 +57,7 @@ describe('reopenClosedConversation', () => {
 
     const reopened = await reopenClosedConversation(client, {
       id: 'conv-1',
+      account_id: 'acc-1',
       status: 'closed',
     })
 
@@ -59,13 +68,30 @@ describe('reopenClosedConversation', () => {
     expect(calls[0].payload).toHaveProperty('updated_at')
   })
 
+  it('gives the thread back to the bot with a fresh reply budget', async () => {
+    const { client, calls } = stubClient(null, true)
+    await reopenClosedConversation(client, { id: 'conv-1', account_id: 'acc-1', status: 'closed' })
+    expect(calls[0].payload).toMatchObject({
+      ai_autoreply_disabled: false,
+      ai_reply_count: 0,
+      ai_handoff_summary: null,
+      assigned_agent_id: null,
+    })
+  })
+
+  it('keeps the assigned salesperson when the account has no AI auto-reply', async () => {
+    const { client, calls } = stubClient()
+    await reopenClosedConversation(client, { id: 'conv-1', account_id: 'acc-1', status: 'closed' })
+    expect(calls[0].payload).not.toHaveProperty('assigned_agent_id')
+  })
+
   it('guards the write on the row still being closed', async () => {
     // The caller read the row earlier in the request. Without this filter,
     // two concurrent inbound deliveries both holding a stale
     // `status: 'closed'` could write 'open' over an agent's re-close.
     const { client, calls } = stubClient()
 
-    await reopenClosedConversation(client, { id: 'conv-1', status: 'closed' })
+    await reopenClosedConversation(client, { id: 'conv-1', account_id: 'acc-1', status: 'closed' })
 
     expect(calls[0].filters).toEqual([
       ['id', 'conv-1'],
@@ -80,6 +106,7 @@ describe('reopenClosedConversation', () => {
 
       const reopened = await reopenClosedConversation(client, {
         id: 'conv-1',
+      account_id: 'acc-1',
         status,
       })
 
@@ -91,7 +118,7 @@ describe('reopenClosedConversation', () => {
   it('issues no query when status is missing', async () => {
     const { client, calls } = stubClient()
 
-    expect(await reopenClosedConversation(client, { id: 'conv-1' })).toBe(false)
+    expect(await reopenClosedConversation(client, { id: 'conv-1', account_id: 'acc-1' })).toBe(false)
     expect(calls).toEqual([])
   })
 
@@ -102,7 +129,7 @@ describe('reopenClosedConversation', () => {
     const { client } = stubClient({ message: 'permission denied' })
 
     await expect(
-      reopenClosedConversation(client, { id: 'conv-1', status: 'closed' }),
+      reopenClosedConversation(client, { id: 'conv-1', account_id: 'acc-1', status: 'closed' }),
     ).resolves.toBe(false)
 
     expect(spy).toHaveBeenCalled()
