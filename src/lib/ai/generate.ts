@@ -86,8 +86,8 @@ export function parseGeneration(
 /**
  * An account can fix its opening line by putting `[[SALUDO: text]]` on its
  * own line in its prompt. The bot's first reply then starts with that exact
- * text, because models forget or reword it. Handoffs skip it: they may be
- * emergencies.
+ * text, because models forget or reword it. Later on it is sent only when the
+ * customer just greets again. Handoffs skip it: they may be emergencies.
  */
 function applyGreeting(
   { text, handoff }: GenerateResult,
@@ -97,7 +97,9 @@ function applyGreeting(
   const greeting = systemPrompt?.match(/^\[\[SALUDO:\s*(.+?)\s*\]\]$/m)?.[1]
   if (!greeting) return text
   const body = text.replace(/\[\[SALUDO\b[^\]]*\]\]/gi, '').trim()
-  if (handoff || messages.some((m) => m.role === 'assistant')) return body
+  // A bare marker is the model greeting back; without text the chat would be handed off.
+  const onlyGreeted = !body && text !== ''
+  if (handoff || (!onlyGreeted && messages.some((m) => m.role === 'assistant'))) return body
   return body ? `${greeting}\n\n${body}` : greeting
 }
 

@@ -257,6 +257,9 @@ describe('generateReply — greeting', () => {
       { role: 'user' as const, content: 'precio' },
     ]
     expect(await reply('[[SALUDO]] Cuesta S/ 80.', later)).toBe('Cuesta S/ 80.')
+    expect(await reply('[[SALUDO]]', later)).toBe('¡Hola! Soy el bot.')
+    expect(await reply('[[CITA: Ana | limpieza | lunes]]', later)).toBe('')
+    expect(await reply('[[SALUDO]] [[HANDOFF]]', later)).toBe('')
     expect(await reply('Llame al 106. [[HANDOFF]]')).toBe('Llame al 106.')
   })
 
