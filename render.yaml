@@ -6,7 +6,9 @@ services:
     runtime: docker
     # Junto a la base de datos de Supabase (us-west-2). No se puede cambiar después.
     region: oregon
-    plan: 0.5c-512mb
+    # Solo para pruebas: se duerme tras 15 min y no hay tarea programada, así que
+    # las esperas de las automatizaciones no se reanudan. Con clientes: 0.5c-512mb.
+    plan: free
     branch: neosolutions-crm
     healthCheckPath: /api/health
     # Una difusión o una respuesta de la IA puede seguir en curso al redesplegar.
@@ -33,26 +35,3 @@ services:
           type: web
           name: neosolutions-crm
           envVarKey: RENDER_EXTERNAL_URL
-
-  # Esperas de las automatizaciones y cierre de flujos abandonados.
-  - type: cron
-    name: neosolutions-crm-cron
-    runtime: image
-    image:
-      url: docker.io/curlimages/curl:8.11.1
-    region: oregon
-    plan: 0.5c-512mb
-    schedule: '*/5 * * * *'
-    # curl expande las variables por sí mismo, sin depender de un shell.
-    dockerCommand: curl -fsSZ --max-time 280 --variable %CRON_SECRET --variable %APP --expand-header x-cron-secret:{{CRON_SECRET}} --expand-url http://{{APP}}/api/automations/cron --expand-url http://{{APP}}/api/flows/cron
-    envVars:
-      - key: APP
-        fromService:
-          type: web
-          name: neosolutions-crm
-          property: hostport
-      - key: CRON_SECRET
-        fromService:
-          type: web
-          name: neosolutions-crm
-          envVarKey: AUTOMATION_CRON_SECRET
