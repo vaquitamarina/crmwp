@@ -11,8 +11,6 @@ services:
     plan: free
     branch: neosolutions-crm
     healthCheckPath: /api/health
-    # Una difusión o una respuesta de la IA puede seguir en curso al redesplegar.
-    maxShutdownDelaySeconds: 300
     envVars:
       - key: NEXT_PUBLIC_SUPABASE_URL
         sync: false
