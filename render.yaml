@@ -9,7 +9,7 @@ services:
     # Solo para pruebas: se duerme tras 15 min y no hay tarea programada, así que
     # las esperas de las automatizaciones no se reanudan. Con clientes: 0.5c-512mb.
     plan: free
-    branch: neosolutions-crm
+    branch: main
     healthCheckPath: /api/health
     envVars:
       - key: NEXT_PUBLIC_SUPABASE_URL
