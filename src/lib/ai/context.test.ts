@@ -50,4 +50,37 @@ describe('buildConversationContext', () => {
     )
     expect(out).toEqual([{ role: 'user', content: 'real' }])
   })
+
+  describe('pending question followed by another message', () => {
+    const contents = async (latest: string, questionAt: string) => {
+      const out = await buildConversationContext(
+        fakeDb([
+          { sender_type: 'customer', content_text: latest, created_at: '2026-12-31T20:00:00Z' },
+          { sender_type: 'customer', content_text: '¿precio de curación?', created_at: questionAt },
+          { sender_type: 'bot', content_text: 'Registré su cita.', created_at: '2026-12-28T15:00:00Z' },
+        ]),
+        'conv-1',
+      )
+      return out.map((m) => m.content)
+    }
+    const daysAgo = '2026-12-29T15:00:00Z'
+
+    it.each(['Buenas', 'Olaaa', 'hola, buenas tardes 👋', '¡Buenos días!', 'Hola qué tal'])(
+      'drops the old question when the customer only says "%s"',
+      async (latest) => {
+        expect(await contents(latest, daysAgo)).toEqual(['Registré su cita.', latest])
+      },
+    )
+
+    it.each(['sigo esperando', 'bueno', 'hola, ¿y el precio?', 'Hola 2'])(
+      'keeps it when the customer says "%s"',
+      async (latest) => {
+        expect(await contents(latest, daysAgo)).toContain('¿precio de curación?')
+      },
+    )
+
+    it('keeps a question asked just before the greeting', async () => {
+      expect(await contents('Buenas', '2026-12-31T19:59:50Z')).toContain('¿precio de curación?')
+    })
+  })
 })
